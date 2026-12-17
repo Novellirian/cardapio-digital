@@ -1,0 +1,284 @@
+# Modelo de dados
+
+Intenção do banco (Postgres no Supabase): tabelas, relações, acesso e funções. A partir da fase 1, as migrations em `supabase/migrations` são a fonte da verdade, e este documento acompanha cada mudança no mesmo commit. Os códigos entre crases (`PED-03`) remetem a [regras-de-negocio.md](regras-de-negocio.md).
+
+## Princípios
+
+- **Uma loja no produto, separação por loja por dentro.** A instalação real tem uma loja só, mas toda tabela ligada à loja tem `loja_id`. É isso que permite à demonstração dar a cada visitante uma cópia isolada da loja ([DT-03](decisoes-tecnicas.md)).
+- **Chaves compostas `(id, loja_id)`.** Os filhos referenciam o pai pelo par, então o banco recusa, por exemplo, um produto da loja A apontando para uma categoria da loja B.
+- **RLS em todas as tabelas**, negando tudo por padrão. A equipe acessa por pertencimento (`membros_loja`). O cliente anônimo não tem acesso direto a nenhuma tabela, só a funções.
+- **Permissão por coluna** nas tabelas que a equipe edita: `loja_id`, códigos e campos de controle nunca são alterados pelo navegador.
+- **Dinheiro em centavos** (`integer`), datas em `timestamptz`, ids `uuid` (`gen_random_uuid()`), nomes em português `snake_case`.
+- **Cópia no pedido**: os itens guardam nome e preço do momento do pedido (`PED-06`).
+- **Exclusão protegida sem cascata**: onde a regra é "não pode excluir enquanto houver filhos", a chave usa `NO ACTION` (o padrão), não `RESTRICT`. Assim a exclusão de uma loja inteira, que apaga tudo em cascata, continua funcionando.
+
+## Diagrama
+
+```mermaid
+erDiagram
+  lojas ||--o{ membros_loja : "tem equipe"
+  lojas ||--o{ horarios : "abre em"
+  lojas ||--o{ categorias : "organiza"
+  categorias ||--o{ produtos : "agrupa"
+  produtos ||--o{ produto_grupos : "usa"
+  grupos_adicionais ||--o{ produto_grupos : "aparece em"
+  grupos_adicionais ||--o{ opcoes_adicionais : "oferece"
+  lojas ||--o{ mesas : "tem"
+  mesas ||--o{ comandas : "abre conta"
+  comandas ||--o{ pedidos : "reúne"
+  pedidos ||--o{ itens_pedido : "contém"
+  itens_pedido ||--o{ itens_pedido_opcoes : "com"
+  pedidos ||--o{ pedido_eventos : "histórico"
+  mesas ||--o{ chamados : "chama"
+  comandas |o--o{ chamados : "na conta"
+  produtos |o--o{ itens_pedido : "copiado em"
+  opcoes_adicionais |o--o{ itens_pedido_opcoes : "copiada em"
+```
+
+Toda tabela, exceto `lojas`, também tem `loja_id` apontando para `lojas` (omitido no diagrama).
+
+## Tipos (enums)
+
+| Tipo | Valores |
+|---|---|
+| `status_pedido` | `recebido`, `em_preparo`, `pronto`, `entregue`, `cancelado` |
+| `status_comanda` | `aberta`, `fechada` |
+| `tipo_chamado` | `garcom`, `conta` |
+| `status_chamado` | `aberto`, `atendido` |
+| `forma_pagamento` | `cartao`, `pix`, `dinheiro` |
+| `tipo_loja` | `real`, `modelo`, `teste` |
+| `papel_membro` | `dono` |
+| `autor_evento` | `cliente`, `equipe`, `sistema` |
+
+## Tabelas
+
+Colunas comuns omitidas: `criado_em timestamptz default now()` em todas; `atualizado_em` onde indicado.
+
+### lojas
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id` | uuid | chave |
+| `nome` | text | 2 a 60 caracteres |
+| `descricao` | text, nulo | até 300 |
+| `logo_path`, `capa_path` | text, nulo | caminho no Storage; só a plataforma altera na v1 |
+| `fuso_horario` | text | padrão `America/Sao_Paulo` (`HOR-03`) |
+| `formas_pagamento` | `forma_pagamento[]` | pelo menos uma (`PAG-02`) |
+| `pedidos_pausados` | boolean | padrão falso (`HOR-05`) |
+| `tipo` | `tipo_loja` | `real` na instalação real; `modelo` e `teste` na demonstração |
+| `expira_em` | timestamptz, nulo | preenchido se e somente se `tipo = 'teste'` (`DEMO-05`) |
+| `proximo_numero_pedido` | integer | padrão 1 (`PED-09`) |
+
+- Índice único parcial garante **uma única loja que não é de teste**: `create unique index on lojas ((true)) where tipo <> 'teste'`.
+- A equipe só altera `nome`, `descricao`, `formas_pagamento` e `pedidos_pausados` (permissão por coluna).
+
+### membros_loja
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `loja_id` | uuid | → `lojas`, cascata |
+| `user_id` | uuid | → `auth.users`, cascata |
+| `papel` | `papel_membro` | padrão `dono` |
+
+Chave `(loja_id, user_id)`. Só é preenchida pelos dados iniciais, pela plataforma e por `criar_loja_teste()`.
+
+### horarios
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | |
+| `dia_semana` | smallint | 0 (domingo) a 6 |
+| `abre` | time | |
+| `fecha` | time | `abre <> fecha`; até `24:00` |
+
+`fecha > abre`: fecha no mesmo dia. `fecha < abre`: passa da meia-noite (`HOR-02`). `00:00`–`24:00`: dia inteiro. Um gatilho recusa intervalos sobrepostos no mesmo dia (`HOR-01`).
+
+### categorias
+
+`id`, `loja_id`, `nome` (1 a 40, único na loja), `ordem` (integer), `visivel` (boolean). Único `(id, loja_id)` para servir de alvo das chaves compostas.
+
+### produtos
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | único `(id, loja_id)` |
+| `categoria_id` | uuid | `(categoria_id, loja_id)` → `categorias`, sem cascata (`PAIN-10`) |
+| `nome` | text | 1 a 60 |
+| `descricao` | text, nulo | até 300 |
+| `preco_centavos` | integer | 1 a 999.999 (`CARD-03`) |
+| `foto_path` | text, nulo | caminho no Storage |
+| `visivel`, `esgotado` | boolean | `CARD-04` |
+| `ordem` | integer | |
+| `atualizado_em` | timestamptz | |
+
+### grupos_adicionais
+
+`id`, `loja_id`, `nome` (1 a 40), `minimo` (smallint ≥ 0), `maximo` (smallint, 1 a 20), com `minimo <= maximo` (`CARD-06`). Único `(id, loja_id)`.
+
+### opcoes_adicionais
+
+`id`, `loja_id`, `grupo_id` (`(grupo_id, loja_id)` → `grupos_adicionais`, cascata), `nome` (1 a 40), `preco_centavos` (0 a 99.999), `esgotado`, `ordem`. Único `(id, loja_id)`.
+
+### produto_grupos
+
+`loja_id`, `produto_id`, `grupo_id`, `ordem`. Chave `(produto_id, grupo_id)`. `(produto_id, loja_id)` → `produtos` e `(grupo_id, loja_id)` → `grupos_adicionais`, ambas em cascata (`CARD-05`, `PAIN-10`).
+
+### mesas
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | único `(id, loja_id)` |
+| `nome` | text | 1 a 20, único na loja |
+| `codigo` | text | único no banco; gerado pelo banco (16 bytes aleatórios em base64url) (`MESA-01`) |
+| `ativa` | boolean | `MESA-04` |
+| `ordem` | integer | |
+
+A equipe cria informando só `nome` e `ordem`, e altera só `nome`, `ativa` e `ordem`. O `codigo` muda apenas por `gerar_novo_codigo_mesa()` (`MESA-03`). Desativar mesa com conta aberta é recusado por gatilho (`MESA-05`).
+
+### comandas (conta da mesa)
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | único `(id, loja_id)` |
+| `mesa_id` | uuid | `(mesa_id, loja_id)` → `mesas`, sem cascata (`MESA-05`) |
+| `status` | `status_comanda` | padrão `aberta` |
+| `aberta_em` | timestamptz | |
+| `fechada_em` | timestamptz, nulo | preenchida se e somente se fechada |
+| `fechada_por` | uuid, nulo | → `auth.users`, anula ao excluir |
+
+Índice único parcial `(mesa_id) where status = 'aberta'`: uma conta aberta por mesa (`CONTA-01`).
+
+### pedidos
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | único `(id, loja_id)` |
+| `comanda_id` | uuid | `(comanda_id, loja_id)` → `comandas`, cascata |
+| `numero` | integer | único na loja (`PED-09`) |
+| `codigo_cliente` | text | único, aleatório; usado para cancelar (`STAT-05`) |
+| `chave_idempotencia` | uuid | única na loja (`PED-07`) |
+| `cliente_nome` | text, nulo | até 30 (`PED-02`) |
+| `observacao` | text, nulo | até 280 |
+| `status` | `status_pedido` | padrão `recebido` |
+| `total_centavos` | integer | ≥ 0, calculado pelo banco (`PED-05`) |
+| `cancelado_por` | `autor_evento`, nulo | preenchido se e somente se cancelado |
+| `motivo_cancelamento` | text, nulo | até 200; obrigatório quando a equipe cancela (`STAT-04`) |
+| `atualizado_em` | timestamptz | |
+
+Índice `(loja_id, status, criado_em)` para o quadro e o histórico. A mesa vem da comanda.
+
+### itens_pedido
+
+`id`, `loja_id`, `pedido_id` (`(pedido_id, loja_id)` → `pedidos`, cascata), `produto_id` (nulo; `(produto_id, loja_id)` → `produtos` com `on delete set null (produto_id)`, recurso do Postgres 15+), `nome_produto`, `preco_unitario_centavos` (preço do produto, sem opções), `quantidade` (1 a 20), `observacao` (até 140), `total_centavos` ((preço + opções) × quantidade).
+
+### itens_pedido_opcoes
+
+`id`, `loja_id`, `item_id` (`(item_id, loja_id)` → `itens_pedido`, cascata), `opcao_id` (nulo; `on delete set null (opcao_id)`), `nome_grupo`, `nome_opcao`, `preco_centavos`.
+
+### pedido_eventos
+
+`id` (bigint identity), `loja_id`, `pedido_id` (`(pedido_id, loja_id)` → `pedidos`, cascata), `status`, `autor` (`autor_evento`), `user_id` (nulo). Uma linha por mudança de status, incluindo a criação (`STAT-06`).
+
+### chamados
+
+| Coluna | Tipo | Regras |
+|---|---|---|
+| `id`, `loja_id` | uuid | |
+| `mesa_id` | uuid | `(mesa_id, loja_id)` → `mesas` |
+| `comanda_id` | uuid, nulo | `(comanda_id, loja_id)` → `comandas`, cascata; obrigatório se `tipo = 'conta'` (`CHAM-03`) |
+| `tipo` | `tipo_chamado` | |
+| `forma_pagamento` | `forma_pagamento`, nulo | obrigatória se `tipo = 'conta'` (`CHAM-02`) |
+| `troco_para_centavos` | integer, nulo | só com `dinheiro` |
+| `status` | `status_chamado` | padrão `aberto` |
+| `atendido_em` | timestamptz, nulo | |
+
+Índice único parcial `(mesa_id, tipo) where status = 'aberto'` (`CHAM-04`).
+
+## Acesso (RLS)
+
+As políticas usam `(select privado.eh_membro(loja_id))`, no formato recomendado pelo Supabase para a função ser avaliada uma vez por consulta.
+
+| Tabela | Equipe (membro da loja) | Cliente anônimo |
+|---|---|---|
+| `lojas` | ler; alterar as colunas permitidas | nada |
+| `membros_loja` | ler as próprias linhas | nada |
+| `horarios`, `categorias`, `produtos`, `grupos_adicionais`, `opcoes_adicionais`, `produto_grupos` | ler, criar, alterar e excluir (sem mudar `loja_id`) | nada |
+| `mesas` | ler, criar, alterar as colunas permitidas, excluir | nada |
+| `comandas`, `pedidos`, `itens_pedido`, `itens_pedido_opcoes`, `pedido_eventos`, `chamados` | só ler; mudanças apenas pelas funções abaixo | nada |
+
+Defesa extra: uma política restritiva impede que usuários anônimos da demonstração (`is_anonymous` no token) alcancem qualquer loja que não seja do tipo `teste`.
+
+## Funções
+
+Todas `security definer`, com `set search_path = ''`. Erros esperados de negócio voltam como resultado estruturado (`{ ok: false, erro: 'loja_fechada', detalhes: [...] }`) para a interface mostrar a mensagem certa; exceções ficam para o inesperado.
+
+**Públicas (anon e authenticated)**
+
+| Função | O que faz | Regras |
+|---|---|---|
+| `cardapio_da_mesa(codigo)` | Loja, mesa, situação (aberta, pausada, próxima abertura) e cardápio visível | `CARD-*`, `HOR-04`, `MESA-04` |
+| `cardapio_principal()` | O mesmo, sem mesa, da loja que não é de teste (só consulta) | `CARD-10` |
+| `pedidos_da_mesa(codigo)` | Pedidos da conta aberta, total e chamados abertos | `CONTA-03`, `CONTA-04` |
+| `criar_pedido(codigo_mesa, chave, nome, observacao, itens, total_esperado)` | Valida tudo, recalcula, cria pedido, itens, cópias e evento; abre a conta se preciso. Devolve número e código do cliente | `PED-*`, `CONTA-01` |
+| `cancelar_pedido_cliente(codigo_cliente)` | Cancela se ainda estiver `recebido` | `STAT-05` |
+| `chamar(codigo_mesa, tipo, forma_pagamento, troco_para)` | Abre chamado ou devolve o já aberto | `CHAM-*` |
+
+**Equipe (authenticated, conferem pertencimento)**
+
+| Função | Regras |
+|---|---|
+| `atualizar_status_pedido(pedido_id, status_atual, novo_status, motivo)` | `STAT-01` a `STAT-04` |
+| `fechar_conta(comanda_id)` | `CONTA-05`, `CONTA-06` |
+| `atender_chamado(chamado_id)` | `CHAM-05` |
+| `gerar_novo_codigo_mesa(mesa_id)` | `MESA-03` |
+
+O cadastro do cardápio, das mesas e dos horários usa as tabelas direto, protegido pelo RLS.
+
+**Demonstração**
+
+| Função | Quem executa | O que faz |
+|---|---|---|
+| `criar_loja_teste()` | usuário anônimo autenticado | Devolve a loja já existente do usuário ou cria uma cópia da loja modelo, respeitando o limite (`DEMO-03`, `DEMO-04`, `DEMO-06`, `DEMO-10`) |
+| `limpar_demo()` | só `service_role` | Apaga lojas de teste vencidas, usuários anônimos delas e dados da loja modelo com mais de 24 h; devolve os ids das lojas apagadas para a remoção das fotos (`DEMO-09`) |
+
+**Internas (schema `privado`, fora da API)**
+
+`eh_membro(loja_id)`, `situacao_loja(loja_id, momento)` (aberta, pausada, próxima abertura), `copiar_loja(origem, destino)` e `gerar_codigo()`.
+
+A execução padrão para `public` é revogada em tudo que não é público. O Postgres concede essa permissão a todos por padrão.
+
+## Tempo real
+
+A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O Realtime respeita o RLS, e o painel assina filtrando por `loja_id`. O cliente não usa tempo real: consulta `pedidos_da_mesa` a cada 10 segundos ([DT-09](decisoes-tecnicas.md)).
+
+## Fotos (Storage)
+
+- Bucket `fotos`, público para leitura; até 2 MB; tipos `image/jpeg`, `image/png` e `image/webp`.
+- Caminho `{loja_id}/{uuid}.webp`. Políticas em `storage.objects`: criar, alterar e excluir só para membros da loja do primeiro segmento do caminho.
+- As lojas de teste usam as fotos da loja modelo pelo mesmo caminho, sem copiar. Como não são membros da loja modelo, não conseguem apagá-las.
+- Arquivos são removidos pela API do Storage, na rota de limpeza (a exclusão direta na tabela do Storage é bloqueada pelo Supabase).
+
+## Dados iniciais
+
+- **Local e produção:** loja modelo "Brasa & Fumaça Burger" (`tipo = 'modelo'`, horário de dia inteiro), Mesas 1 a 6 (copiadas para cada loja de teste) e o cardápio completo: categorias (Burgers, Acompanhamentos, Bebidas, Sobremesas), produtos com preços fictícios e os grupos "Ponto da carne" (escolha 1, obrigatório), "Turbine seu burger" (até 3), "Molhos extras" (até 2) e "Tamanho da batata" (escolha 1, obrigatório). O cardápio detalhado é escrito na fase 1.
+- **Só local:** usuário dono da loja modelo, com e-mail e senha de desenvolvimento.
+- **Produção:** a conta do dono é criada à mão no painel do Supabase, fora do Git.
+- **Testes:** os testes pgTAP criam os próprios dados (incluindo uma segunda loja) dentro de transações desfeitas no final.
+
+## Testes de isolamento (pgTAP, mínimo)
+
+1. Membro da loja A não lê nenhuma linha da loja B, em todas as tabelas.
+2. Membro da loja A não altera nem exclui linhas da loja B.
+3. Ninguém consegue mudar o `loja_id` de uma linha.
+4. Produto da loja A com categoria da loja B é recusado (chave composta).
+5. O papel `anon` não lê nenhuma tabela.
+6. O papel `anon` não executa funções da equipe, da limpeza nem as internas.
+7. Usuário anônimo da demonstração só alcança a própria loja de teste.
+8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas.
+9. Envio de foto para a pasta de outra loja é recusado.
+10. Transições de status fora de `STAT-01` são recusadas.
+
+## Retenção
+
+- Instalação real: sem exclusão automática na v1.
+- Demonstração: `DEMO-09`.

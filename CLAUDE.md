@@ -1,0 +1,68 @@
+# Cardápio digital com pedidos na mesa
+
+Projeto demonstrativo do portfólio (github.com/Novellirian/Rian). O cliente, sentado na hamburgueria, lê o QR code da mesa, vê o cardápio, faz o pedido, chama o garçom e pede a conta pelo celular. A equipe recebe tudo em tempo real num painel com login e cuida do cardápio, das mesas e da loja.
+
+A loja de exemplo é fictícia, a **Brasa & Fumaça Burger**, e tudo é identificado como "Projeto demonstrativo". Quem avalia a demo é dono de pequeno negócio, não programador.
+
+**Situação atual:** veja a seção "Situação" de [docs/plano.md](docs/plano.md).
+
+## Documentos
+
+| Arquivo | Quando ler |
+|---|---|
+| [docs/plano.md](docs/plano.md) | No início de cada sessão: escopo da v1, fase atual com checklist, riscos e decisões tomadas. |
+| [docs/regras-de-negocio.md](docs/regras-de-negocio.md) | Antes de implementar ou mudar qualquer comportamento. Cada regra tem um código (ex.: `PED-03`). |
+| [docs/modelo-de-dados.md](docs/modelo-de-dados.md) | Antes de criar migration, política de acesso ou função do banco. |
+| [docs/decisoes-tecnicas.md](docs/decisoes-tecnicas.md) | Antes de trocar biblioteca, serviço ou abordagem. Decisão nova entra lá. |
+
+Se uma regra, tabela ou decisão mudar, atualize o documento correspondente no mesmo commit.
+
+## Stack
+
+Next.js 16 (App Router) + TypeScript · Supabase (Postgres, Auth, Storage, Realtime) · Tailwind CSS v4 + shadcn/ui · Zod · Zustand · Vitest, pgTAP, Playwright + axe · GitHub Actions · Vercel Hobby + Supabase Free.
+
+## Comandos
+
+Disponíveis a partir da fase 0. Manter esta lista atualizada.
+
+- `npm run dev`: app em http://localhost:3000
+- `npm run lint`, `npm run typecheck`, `npm test`
+- `npx supabase start` / `npx supabase stop`: banco local (o Docker Desktop precisa estar aberto)
+- `npx supabase db reset`: recria o banco local com as migrations e os dados de exemplo
+- `npx supabase migration new <nome>`: cria uma migration
+- `npx supabase test db`: testes do banco (pgTAP)
+- `npm run db:tipos`: regenera os tipos TypeScript do banco (rodar depois de cada migration)
+
+Ambiente: Windows 11, PowerShell e Git Bash.
+
+## Regras de trabalho
+
+- **Português do Brasil em tudo**: interface, documentação, commits e nomes do domínio no código (`Pedido`, `Mesa`, `criarPedido`; tabelas e colunas em `snake_case` português). Termos de framework e bibliotecas ficam como são.
+- **Textos para o cliente final sem jargão técnico.** Nada de "API", "token", "erro 500" na interface. Detalhe técnico só nos documentos e no README.
+- **Nunca inventar** clientes, depoimentos, números ou resultados. Dados fictícios só dentro da loja de exemplo, sempre identificados como demonstração.
+- **Qualidade em toda tela**: mobile-first; conferir em 375 px e 1280 px; Lighthouse ≥ 90 no celular; contraste AA; foco visível; tudo operável por teclado; respeitar `prefers-reduced-motion`.
+- **Mudança visual grande** (identidade, layout de uma tela, novo padrão de componente): propor e esperar aprovação antes de implementar.
+- **Commits pequenos e descritivos em português.** Nunca fazer push sem pedido explícito. Repositório Git em SHA-1.
+- **Nada de chave ou dado sensível no código ou no Git.** Tudo em variáveis de ambiente; `.env.example` lista os nomes, sem valores.
+
+## Regras técnicas que não se quebram
+
+1. **RLS ativado em toda tabela do schema `public`.** A equipe acessa por pertencimento à loja (`membros_loja`), nunca por um `loja_id` vindo do navegador.
+2. **O cliente anônimo não acessa nenhuma tabela.** Tudo o que ele vê ou faz passa por funções do banco que recebem o código da mesa (ou do pedido) e devolvem só o necessário.
+3. **O banco é a fonte da verdade** para preço, horário, disponibilidade e transições de status. A interface exibe; o banco recalcula e valida.
+4. **Dinheiro em centavos** (`integer`). Formatar com `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })`.
+5. **O banco só muda por migration** (`supabase/migrations`), nunca pelo painel do Supabase. Migration que mexe em acesso ou regra vem com teste pgTAP.
+6. **Funções `security definer`** usam `set search_path = ''` e nomes qualificados; as que não são públicas recebem `revoke execute ... from public`. Funções internas ficam no schema `privado`, que a API não expõe.
+7. **A chave secreta do Supabase só existe no servidor** (`import 'server-only'`) e só é usada na rota de limpeza da demonstração.
+8. **Testes citam o código da regra** que verificam, ex.: `it('PED-03: recusa pedido com a loja fechada')`.
+
+## Ferramentas
+
+- **Chrome DevTools MCP**: conferir telas em 375 e 1280 px, navegação por teclado e rodar o Lighthouse.
+- Skills: `frontend-design` (propostas visuais), `vercel-react-best-practices` (ao escrever ou revisar componentes), `web-design-guidelines` (revisão de acessibilidade e UX ao fim das fases com tela).
+
+## Ao terminar cada fase
+
+1. Lint, tipos e testes passando.
+2. Telas novas conferidas em 375 e 1280 px, no teclado e com o Lighthouse.
+3. Checklist da fase marcado em `docs/plano.md` e esta página atualizada (comandos, estrutura).

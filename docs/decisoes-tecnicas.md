@@ -1,0 +1,135 @@
+# Decisões técnicas
+
+Registro curto das escolhas do projeto: o que foi decidido, por quê e o que se descartou. Decisão nova ganha o próximo número. Decisão revista não é apagada: marque como "Substituída por DT-xx" e escreva a nova.
+
+Todas aceitas em 2026-12-17, salvo indicação.
+
+## DT-01 · Next.js 16 com App Router e TypeScript
+
+- **Decisão:** aplicação em Next.js 16 (App Router), TypeScript em modo estrito.
+- **Por quê:** é a mesma base do portfólio; o cardápio é montado no servidor e abre rápido no celular; publicação gratuita na Vercel.
+- **Alternativas:** Vite + React (sem renderização no servidor pronta); Remix/React Router (menos familiar e sem ganho aqui).
+- **Consequências:** sessão do Supabase renovada no `proxy.ts` (o antigo `middleware.ts`) com `@supabase/ssr`. O cardápio pode ser guardado em cache por loja e invalidado quando a equipe edita; a situação aberta/fechada é sempre calculada na hora.
+
+## DT-02 · Supabase para banco, login, fotos e tempo real
+
+- **Decisão:** Supabase (Postgres, Auth, Storage e Realtime).
+- **Por quê:** um serviço só cobre tudo de que o projeto precisa, no plano gratuito. O login anônimo resolve a demonstração (DT-06), e as regras de acesso ficam no próprio banco (DT-04).
+- **Alternativas:** Neon + Drizzle + Auth.js (três ou quatro serviços, sem tempo real nem armazenamento de fotos); Firebase (banco não relacional, ruim para pedidos, itens e contas); backend próprio em .NET (já aparece no projeto da clínica, e este mostra outra stack).
+- **Consequências:** dependência de um fornecedor; as regras ficam em SQL, que é portátil para qualquer Postgres.
+
+## DT-03 · Produto de uma loja, dados separados por loja por dentro
+
+- **Decisão:** o sistema atende uma loja (a hamburgueria), mas toda tabela tem `loja_id` e o acesso é isolado por loja.
+- **Por quê:** é o que permite a demonstração dar a cada visitante uma cópia isolada da loja (DT-06). Numa instalação real há uma linha em `lojas` e nada muda para o cliente.
+- **Alternativas:** banco sem noção de loja, com a demo compartilhada e restaurada uma vez por dia (qualquer visitante poderia bagunçar o que os outros veem).
+- **Consequências:** uma coluna a mais por tabela e chaves compostas. Um índice único garante uma só loja que não é de teste.
+
+## DT-04 · Isolamento garantido pelo banco
+
+- **Decisão:** RLS em todas as tabelas, chaves compostas `(id, loja_id)`, permissão por coluna, e cliente anônimo sem acesso direto a tabelas (só a funções que recebem o código da mesa).
+- **Por quê:** a separação não depende de o código da aplicação lembrar de filtrar. Um erro na interface não vaza dados de outra loja.
+- **Alternativas:** filtrar por `loja_id` na aplicação (um esquecimento vaza dados); liberar leitura pública do cardápio direto nas tabelas (permite listar as lojas de teste pela API).
+- **Consequências:** toda tabela e função nova precisa de política e de teste pgTAP (ver [modelo-de-dados.md](modelo-de-dados.md)).
+
+## DT-05 · Regras críticas em funções do banco
+
+- **Decisão:** criar pedido, mudar status, fechar conta e chamar a equipe são funções Postgres que validam e gravam numa única transação.
+- **Por quê:** o banco é a fonte da verdade e nada depende do que o celular envia. A chave secreta não precisa existir no caminho do pedido.
+- **Alternativas:** Server Actions com a chave secreta (ignora o RLS e espalha a chave pelo servidor); validar só no navegador (inseguro).
+- **Consequências:** parte da lógica fica em PL/pgSQL, testada com pgTAP. As Server Actions validam o formato com Zod antes de chamar a função, para dar mensagens melhores.
+
+## DT-06 · Demonstração com loja de teste por visitante
+
+- **Decisão:** "Testar o painel" faz login anônimo no Supabase e cria uma cópia da loja modelo só daquele visitante, que expira em 24 horas.
+- **Por quê:** ninguém consegue estragar a demo para os outros, o visitante testa tudo sem senha, e ele vê o fluxo completo pedindo pelo celular com o QR da própria loja de teste.
+- **Alternativas:** usuário de teste compartilhado com restauração diária (mais simples, mas vulnerável a vandalismo visível por até 24 horas).
+- **Consequências:** função de cópia, limpeza diária e limites contra abuso. A página do portfólio não terá usuário e senha.
+
+## DT-07 · Limpeza diária pelo Vercel Cron
+
+- **Decisão:** uma rota `/api/cron/limpeza`, protegida por `CRON_SECRET`, roda uma vez por dia: chama `limpar_demo()` e remove as fotos das lojas apagadas pela API do Storage.
+- **Por quê:** o plano gratuito da Vercel permite cron diário. A rotina também gera atividade no banco, o que evita a pausa do Supabase gratuito após 7 dias sem uso.
+- **Alternativas:** `pg_cron` dentro do banco (não remove arquivos do Storage e não conta como uso externo); agendamento no GitHub Actions (desativado em repositórios sem atividade por 60 dias).
+- **Consequências:** a chave secreta existe só nessa rota. O horário do cron gratuito tem precisão de uma hora, o que basta.
+
+## DT-08 · Desenvolvimento local com Docker e Supabase CLI
+
+- **Decisão:** Supabase rodando localmente (Docker Desktop + WSL2), com a CLI instalada como dependência do projeto.
+- **Por quê:** recriar o banco leva segundos, os testes pgTAP rodam localmente e no CI do mesmo jeito, e o projeto ocupa só uma das duas vagas gratuitas do Supabase na nuvem, deixando a outra para o próximo projeto do portfólio.
+- **Alternativas:** segundo projeto Supabase na nuvem para desenvolvimento (não instala nada, mas gasta a segunda vaga e os testes ficam mais lentos).
+- **Consequências:** instalação inicial mais trabalhosa (WSL2, Docker Desktop, reinício). Se a virtualização não estiver disponível no computador, vale a alternativa.
+
+## DT-09 · Cliente consulta a cada 10 segundos; painel em tempo real
+
+- **Decisão:** a página "Pedidos da mesa" consulta `pedidos_da_mesa` a cada 10 segundos e ao voltar para a aba. O painel usa o Realtime do Supabase.
+- **Por quê:** o cliente anônimo não tem acesso a tabelas (DT-04), e o Realtime exigiria liberar esse acesso. Para o cliente, 10 segundos é imperceptível; para a equipe, o tempo real importa.
+- **Alternativas:** Broadcast privado do Realtime para o cliente (mais peças e regras de autorização).
+- **Consequências:** carga pequena e previsível; nenhuma conexão aberta por cliente.
+
+## DT-10 · Mesa identificada por código aleatório
+
+- **Decisão:** o QR leva a `/mesa/{codigo}`, com 16 bytes aleatórios, nunca o número da mesa.
+- **Por quê:** ninguém pede para outra mesa trocando um número no link, e um QR vazado é trocado sem reimprimir os outros (`MESA-03`).
+- **Consequências:** a folha de QR codes precisa ser reimpressa só para a mesa trocada.
+
+## DT-11 · Dinheiro em centavos inteiros
+
+- **Decisão:** todos os valores em `integer` (centavos), no banco e no código.
+- **Por quê:** evita erros de arredondamento de números com vírgula.
+- **Consequências:** formatação só na exibição, com `Intl.NumberFormat` pt-BR.
+
+## DT-12 · Carrinho no aparelho com Zustand
+
+- **Decisão:** estado do carrinho em Zustand, persistido no `localStorage`, por loja, com validade de 12 horas.
+- **Por quê:** o cliente não tem conta, o estado é pequeno, e o carrinho sobrevive a recarregar a página.
+- **Alternativas:** Context + `localStorage` manual (mais código para o mesmo resultado); carrinho no servidor (exigiria sessão para anônimos).
+- **Consequências:** cuidado com a hidratação (o carrinho só aparece depois de carregar no navegador).
+
+## DT-13 · Tailwind CSS v4 e shadcn/ui
+
+- **Decisão:** Tailwind v4 para estilo; componentes shadcn/ui (base Radix) copiados para o projeto.
+- **Por quê:** rapidez, e diálogos, menus e abas já vêm com foco, teclado e leitor de tela resolvidos, o que ajuda a cumprir AA.
+- **Consequências:** identidade visual própria por cima dos componentes, proposta e aprovada antes (fases 2 e 4).
+
+## DT-14 · Validação com Zod
+
+- **Decisão:** esquemas Zod compartilhados entre formulário e servidor.
+- **Por quê:** uma definição só para as mensagens de erro na tela e para a checagem antes de chamar o banco.
+- **Consequências:** o banco continua validando por conta própria (DT-05); o Zod existe para a experiência, não para a segurança.
+
+## DT-15 · Testes e CI
+
+- **Decisão:** Vitest para regras puras (preço da linha, grupos, texto de próxima abertura); pgTAP para acesso e funções do banco; Playwright + axe para um fluxo de ponta a ponta e acessibilidade. O GitHub Actions roda lint, tipos, testes, build e `supabase test db` com um Supabase temporário.
+- **Por quê:** os testes de isolamento comprovam o que o portfólio promete, e o CI de repositório público é gratuito e não precisa de chaves.
+- **Consequências:** cada regra coberta cita o código dela no nome do teste.
+
+## DT-16 · Chaves novas do Supabase
+
+- **Decisão:** usar `publishable` (navegador) e `secret` (servidor) desde o início.
+- **Por quê:** as chaves antigas `anon` e `service_role` estão sendo descontinuadas pelo Supabase.
+- **Consequências:** variáveis `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SECRET_KEY`.
+
+## DT-17 · Fotos reduzidas no navegador
+
+- **Decisão:** antes do envio, o navegador redimensiona a foto (máx. 1200 px) e converte para WebP (`PAIN-11`). A exibição usa `next/image`.
+- **Por quê:** economiza espaço e tráfego do plano gratuito; a transformação de imagens do Supabase é paga.
+- **Consequências:** limite de 2 MB no bucket como segunda barreira.
+
+## DT-18 · Contas da equipe criadas pela plataforma, sem e-mail
+
+- **Decisão:** sem autocadastro e sem recuperação de senha por e-mail na v1.
+- **Por quê:** sem um serviço de e-mail próprio, o Supabase só envia e-mails para membros da equipe do projeto. Para uma loja só, criar a conta à mão basta.
+- **Consequências:** recuperação de senha entra quando houver serviço de e-mail (lista "depois" do plano).
+
+## DT-19 · Nomes do domínio em português
+
+- **Decisão:** tabelas, colunas, tipos e funções do domínio em português (`pedidos`, `criarPedido`), como no portfólio.
+- **Por quê:** o vocabulário do negócio fica igual nos documentos, no banco e no código.
+- **Consequências:** termos de framework continuam em inglês (`page.tsx`, `useState`).
+
+## DT-20 · Hospedagem gratuita em São Paulo
+
+- **Decisão:** Vercel Hobby e Supabase Free, ambos na região de São Paulo.
+- **Por quê:** custo zero e menor latência para quem está no Brasil.
+- **Consequências:** o Vercel Hobby é só para uso não comercial (ok para portfólio). Um cliente real precisa de contas no nome dele e, possivelmente, de planos pagos; o Supabase Pro elimina a pausa por inatividade.
