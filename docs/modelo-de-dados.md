@@ -234,15 +234,15 @@ Todas `security definer`, com `set search_path = ''`. Erros esperados de negóci
 - Recusas (`{ ok: false, erro }`), conferidas nesta ordem: `mesa_inativa`, `loja_expirada`, `pedido_invalido` (chave ou total ausentes), `loja_fechada` e `loja_pausada` (com a `situacao`), `limite_demonstracao`, `pedido_invalido` (nome ou observação longos, formato de linha errado), `carrinho_vazio`, `carrinho_grande`, `itens_indisponiveis` e `escolhas_invalidas` (com os `indices` das linhas), `preco_mudou` (com o `total_centavos` e os preços atuais de cada linha, para o carrinho se atualizar).
 - A chave de envio é conferida antes do horário: um reenvio depois que a loja fechou ainda devolve o pedido já criado (`PED-07`).
 - Trava a linha da loja no início: pedidos da mesma loja entram um de cada vez, o que mantém a numeração, o limite diário e a chave de envio consistentes.
-- Trava a conta aberta da mesa (`for update`) antes de gravar. **Para a fase 4:** `fechar_conta` também deve travar a conta antes de conferir os pedidos em andamento; assim, um pedido enviado durante o fechamento espera e entra numa conta nova (`CONTA-07`).
+- Trava a conta aberta da mesa (`for update`) antes de gravar. `fechar_conta` também trava a conta antes de conferir os pedidos em andamento; assim, um pedido enviado durante o fechamento espera e entra numa conta nova (`CONTA-07`).
 
 **Equipe (authenticated, conferem pertencimento)**
 
 | Função | Regras |
 |---|---|
-| `atualizar_status_pedido(pedido_id, status_atual, novo_status, motivo)` | `STAT-01` a `STAT-04` |
-| `fechar_conta(comanda_id)` | `CONTA-05`, `CONTA-06` |
-| `atender_chamado(chamado_id)` | `CHAM-05` |
+| `atualizar_status_pedido(pedido_id, status_atual, novo_status, motivo)` | Muda o status e grava o evento com quem mudou. Recusas: `pedido_nao_encontrado` (inclusive de outra loja), `ja_atualizado` (o status mudou desde que a tela carregou; devolve o de agora), `transicao_invalida`, `motivo_obrigatorio` (cancelar exige 1 a 140 caracteres) | `STAT-01` a `STAT-04`, `STAT-06` |
+| `fechar_conta(comanda_id)` | Trava a conta; recusa `pedidos_em_andamento` (com os `numeros`) e `ja_fechada`; fecha, encerra os chamados abertos da mesa e devolve o total | `CONTA-05` a `CONTA-07` |
+| `atender_chamado(chamado_id)` | Marca como atendido; atender de novo não dá erro | `CHAM-05` |
 | `gerar_novo_codigo_mesa(mesa_id)` | `MESA-03` |
 
 O cadastro do cardápio, das mesas e dos horários usa as tabelas direto, protegido pelo RLS.
@@ -259,6 +259,7 @@ O cadastro do cardápio, das mesas e dos horários usa as tabelas direto, proteg
 - Acesso: `pode_acessar(loja_id)`, `uuid_ou_nulo(texto)` (caminhos do Storage).
 - Horário: `minutos(hora)`, `faixa_semanal(dia, abre, fecha)` e `semana_seguinte(faixa)` (cada intervalo vira uma faixa de minutos da semana, com domingo 00:00 = 0) e `situacao_loja(loja_id, momento)`, que devolve `aberta`, `pausada`, `aceita_pedidos`, `proxima_abertura` e `fuso_horario`.
 - Cardápio: `dados_publicos_loja(loja_id)` e `montar_cardapio(loja_id)`.
+- Status: `transicao_permitida(de, para)` (`STAT-01`).
 - Gatilhos: `validar_horario()` (`HOR-01`), `validar_desativacao_mesa()` (`MESA-05`), `definir_atualizado_em()`.
 - Outras: `gerar_codigo()`; `copiar_loja(origem, destino)` entra na fase 6.
 
@@ -294,9 +295,9 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 7. Usuário anônimo da demonstração só alcança a própria loja de teste.
 8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas.
 9. Envio de foto para a pasta de outra loja é recusado.
-10. Transições de status fora de `STAT-01` são recusadas. *(fase 4)*
+10. Transições de status fora de `STAT-01` são recusadas.
 
-Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
+Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`; o item 10, com as ações da equipe, em `06_painel.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
 
 ## Retenção
 

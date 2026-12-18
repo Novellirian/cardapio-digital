@@ -383,7 +383,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cancelar_pedido_cliente":
+            "atender_chamado":
+{ Args: { "p_chamado_id": string }; Returns: Json
+                           },
+"atualizar_status_pedido":
+{ Args: { "p_motivo"?: string,"p_novo_status": Database["public"]['Enums']["status_pedido"],"p_pedido_id": string,"p_status_atual": Database["public"]['Enums']["status_pedido"] }; Returns: Json
+                           },
+"cancelar_pedido_cliente":
 { Args: { "p_codigo_cliente": string }; Returns: Json
                            },
 "cardapio_da_mesa":
@@ -397,6 +403,9 @@ isOneToOne: false
                            },
 "criar_pedido":
 { Args: { "p_chave": string,"p_codigo_mesa": string,"p_itens": Json,"p_nome"?: string,"p_observacao"?: string,"p_total_esperado": number }; Returns: Json
+                           },
+"fechar_conta":
+{ Args: { "p_comanda_id": string }; Returns: Json
                            },
 "mesa_de_demonstracao":
 { Args: Record<PropertyKey, never>; Returns: string
