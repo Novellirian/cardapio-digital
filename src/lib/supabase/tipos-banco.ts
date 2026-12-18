@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"itens_pedido": {
                   Row: {
-                    "criado_em": string,"id": string,"loja_id": string,"nome_produto": string,"observacao": string | null,"pedido_id": string,"preco_unitario_centavos": number,"produto_id": string | null,"quantidade": number,"total_centavos": number
+                    "criado_em": string,"id": string,"loja_id": string,"nome_produto": string,"observacao": string | null,"pedido_id": string,"posicao": number,"preco_unitario_centavos": number,"produto_id": string | null,"quantidade": number,"total_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "criado_em"?: string,"id"?: string,"loja_id": string,"nome_produto": string,"observacao"?: string | null,"pedido_id": string,"preco_unitario_centavos": number,"produto_id"?: string | null,"quantidade": number,"total_centavos": number
+                    "criado_em"?: string,"id"?: string,"loja_id": string,"nome_produto": string,"observacao"?: string | null,"pedido_id": string,"posicao"?: number,"preco_unitario_centavos": number,"produto_id"?: string | null,"quantidade": number,"total_centavos": number
                   }
                   Update: {
-                    "criado_em"?: string,"id"?: string,"loja_id"?: string,"nome_produto"?: string,"observacao"?: string | null,"pedido_id"?: string,"preco_unitario_centavos"?: number,"produto_id"?: string | null,"quantidade"?: number,"total_centavos"?: number
+                    "criado_em"?: string,"id"?: string,"loja_id"?: string,"nome_produto"?: string,"observacao"?: string | null,"pedido_id"?: string,"posicao"?: number,"preco_unitario_centavos"?: number,"produto_id"?: string | null,"quantidade"?: number,"total_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -157,14 +157,14 @@ isOneToOne: false
                   ]
                 },"itens_pedido_opcoes": {
                   Row: {
-                    "criado_em": string,"id": string,"item_id": string,"loja_id": string,"nome_grupo": string,"nome_opcao": string,"opcao_id": string | null,"preco_centavos": number
+                    "criado_em": string,"id": string,"item_id": string,"loja_id": string,"nome_grupo": string,"nome_opcao": string,"opcao_id": string | null,"posicao": number,"preco_centavos": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "criado_em"?: string,"id"?: string,"item_id": string,"loja_id": string,"nome_grupo": string,"nome_opcao": string,"opcao_id"?: string | null,"preco_centavos": number
+                    "criado_em"?: string,"id"?: string,"item_id": string,"loja_id": string,"nome_grupo": string,"nome_opcao": string,"opcao_id"?: string | null,"posicao"?: number,"preco_centavos": number
                   }
                   Update: {
-                    "criado_em"?: string,"id"?: string,"item_id"?: string,"loja_id"?: string,"nome_grupo"?: string,"nome_opcao"?: string,"opcao_id"?: string | null,"preco_centavos"?: number
+                    "criado_em"?: string,"id"?: string,"item_id"?: string,"loja_id"?: string,"nome_grupo"?: string,"nome_opcao"?: string,"opcao_id"?: string | null,"posicao"?: number,"preco_centavos"?: number
                   }
                   Relationships: [
                     {
@@ -383,14 +383,26 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "cardapio_da_mesa":
+            "cancelar_pedido_cliente":
+{ Args: { "p_codigo_cliente": string }; Returns: Json
+                           },
+"cardapio_da_mesa":
 { Args: { "p_codigo": string }; Returns: Json
                            },
 "cardapio_principal":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"chamar":
+{ Args: { "p_codigo_mesa": string,"p_forma_pagamento"?: Database["public"]['Enums']["forma_pagamento"],"p_tipo": Database["public"]['Enums']["tipo_chamado"],"p_troco_para_centavos"?: number }; Returns: Json
+                           },
+"criar_pedido":
+{ Args: { "p_chave": string,"p_codigo_mesa": string,"p_itens": Json,"p_nome"?: string,"p_observacao"?: string,"p_total_esperado": number }; Returns: Json
+                           },
 "mesa_de_demonstracao":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"pedidos_da_mesa":
+{ Args: { "p_codigo": string }; Returns: Json
                            }
           }
           Enums: {

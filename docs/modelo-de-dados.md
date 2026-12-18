@@ -169,11 +169,11 @@ A equipe cria informando só `nome` e `ordem`, e altera só `nome`, `ativa` e `o
 
 ### itens_pedido
 
-`id`, `loja_id`, `pedido_id` (`(pedido_id, loja_id)` → `pedidos`, cascata), `produto_id` (nulo; `(produto_id, loja_id)` → `produtos` com `on delete set null (produto_id)`, recurso do Postgres 15+), `nome_produto`, `preco_unitario_centavos` (preço do produto, sem opções), `quantidade` (1 a 20), `observacao` (até 140), `total_centavos` ((preço + opções) × quantidade).
+`id`, `loja_id`, `pedido_id` (`(pedido_id, loja_id)` → `pedidos`, cascata), `produto_id` (nulo; `(produto_id, loja_id)` → `produtos` com `on delete set null (produto_id)`, recurso do Postgres 15+), `nome_produto`, `preco_unitario_centavos` (preço do produto, sem opções), `quantidade` (1 a 20), `observacao` (até 140), `total_centavos` ((preço + opções) × quantidade), `posicao` (ordem da linha no carrinho; todos os itens são gravados no mesmo instante, então `criado_em` não ordena).
 
 ### itens_pedido_opcoes
 
-`id`, `loja_id`, `item_id` (`(item_id, loja_id)` → `itens_pedido`, cascata), `opcao_id` (nulo; `on delete set null (opcao_id)`), `nome_grupo`, `nome_opcao`, `preco_centavos`.
+`id`, `loja_id`, `item_id` (`(item_id, loja_id)` → `itens_pedido`, cascata), `opcao_id` (nulo; `on delete set null (opcao_id)`), `nome_grupo`, `nome_opcao`, `preco_centavos`, `posicao` (ordem do cardápio: grupo, depois opção).
 
 ### pedido_eventos
 
@@ -223,10 +223,18 @@ Todas `security definer`, com `set search_path = ''`. Erros esperados de negóci
 | `cardapio_da_mesa(codigo)` | Loja (com os horários), mesa, situação (aberta, pausada, próxima abertura) e cardápio visível | `CARD-*`, `HOR-04`, `HOR-08`, `MESA-04` |
 | `cardapio_principal()` | O mesmo, sem mesa, da loja que não é de teste (só consulta) | `CARD-10` |
 | `mesa_de_demonstracao()` | Código da primeira mesa ativa da loja modelo, para "Abrir o cardápio como cliente"; nulo numa instalação real | `DEMO-01`, `DEMO-12` |
-| `pedidos_da_mesa(codigo)` | Pedidos da conta aberta, total e chamados abertos | `CONTA-03`, `CONTA-04` |
-| `criar_pedido(codigo_mesa, chave, nome, observacao, itens, total_esperado)` | Valida tudo, recalcula, cria pedido, itens, cópias e evento; abre a conta se preciso. Devolve número e código do cliente | `PED-*`, `CONTA-01` |
-| `cancelar_pedido_cliente(codigo_cliente)` | Cancela se ainda estiver `recebido` | `STAT-05` |
-| `chamar(codigo_mesa, tipo, forma_pagamento, troco_para)` | Abre chamado ou devolve o já aberto | `CHAM-*` |
+| `pedidos_da_mesa(codigo)` | Pedidos da conta aberta (número, status, nome, itens com opções, total, motivo do cancelamento), total da conta, chamados abertos e a hora do servidor. Nunca devolve o código do cliente nem ids | `CONTA-02` a `CONTA-04`, `CHAM-04` |
+| `criar_pedido(codigo_mesa, chave, itens, total_esperado, nome, observacao)` | Valida tudo, recalcula, cria pedido, itens, cópias e evento; abre a conta se preciso. Devolve número e código do cliente | `PED-*`, `CONTA-01` |
+| `cancelar_pedido_cliente(codigo_cliente)` | Cancela se ainda estiver `recebido`; cancelar de novo não dá erro | `STAT-05` |
+| `chamar(codigo_mesa, tipo, forma_pagamento, troco_para_centavos)` | Abre chamado ou devolve o já aberto (`ja_existia`); funciona com a loja fechada ou pausada | `CHAM-*`, `HOR-07` |
+
+**Detalhes de `criar_pedido`**
+
+- `itens`: lista de `{ produto_id, quantidade, observacao, opcoes: [opcao_id] }`, na ordem do carrinho.
+- Recusas (`{ ok: false, erro }`), conferidas nesta ordem: `mesa_inativa`, `loja_expirada`, `pedido_invalido` (chave ou total ausentes), `loja_fechada` e `loja_pausada` (com a `situacao`), `limite_demonstracao`, `pedido_invalido` (nome ou observação longos, formato de linha errado), `carrinho_vazio`, `carrinho_grande`, `itens_indisponiveis` e `escolhas_invalidas` (com os `indices` das linhas), `preco_mudou` (com o `total_centavos` e os preços atuais de cada linha, para o carrinho se atualizar).
+- A chave de envio é conferida antes do horário: um reenvio depois que a loja fechou ainda devolve o pedido já criado (`PED-07`).
+- Trava a linha da loja no início: pedidos da mesma loja entram um de cada vez, o que mantém a numeração, o limite diário e a chave de envio consistentes.
+- Trava a conta aberta da mesa (`for update`) antes de gravar. **Para a fase 4:** `fechar_conta` também deve travar a conta antes de conferir os pedidos em andamento; assim, um pedido enviado durante o fechamento espera e entra numa conta nova (`CONTA-07`).
 
 **Equipe (authenticated, conferem pertencimento)**
 
@@ -284,11 +292,11 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 5. O papel `anon` não lê nenhuma tabela.
 6. O papel `anon` não executa funções da equipe, da limpeza nem as internas.
 7. Usuário anônimo da demonstração só alcança a própria loja de teste.
-8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas. *(fase 3)*
+8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas.
 9. Envio de foto para a pasta de outra loja é recusado.
 10. Transições de status fora de `STAT-01` são recusadas. *(fase 4)*
 
-Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
+Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
 
 ## Retenção
 

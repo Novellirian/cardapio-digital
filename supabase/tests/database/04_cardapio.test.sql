@@ -96,6 +96,9 @@ select is(
 );
 
 -- Mesa de demonstração da página inicial (DEMO-01).
+-- A conta aberta que o banco local possa ter na Mesa 1 sai antes (MESA-05); tudo é desfeito no final.
+delete from public.comandas c using public.mesas m
+  where m.id = c.mesa_id and m.loja_id = '00000000-0000-4000-8000-000000000001' and m.nome = 'Mesa 1';
 update public.mesas set ativa = false
   where loja_id = '00000000-0000-4000-8000-000000000001' and nome = 'Mesa 1';
 set local role anon;

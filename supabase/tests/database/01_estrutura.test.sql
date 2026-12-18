@@ -31,7 +31,7 @@ select is(
   array(select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
         order by 1),
-  array['cardapio_da_mesa', 'cardapio_principal', 'mesa_de_demonstracao'],
+  array['cancelar_pedido_cliente', 'cardapio_da_mesa', 'cardapio_principal', 'chamar', 'criar_pedido', 'mesa_de_demonstracao', 'pedidos_da_mesa'],
   'anon só executa as funções públicas previstas'
 );
 
