@@ -33,7 +33,12 @@ export function PaginaCardapio({ cardapio, codigoMesa }: Props) {
 
   return (
     <main id="conteudo">
-      <CabecalhoLoja loja={loja} mesaNome={mesa?.nome ?? null} aviso={aviso} />
+      <CabecalhoLoja
+        loja={loja}
+        mesaNome={mesa?.nome ?? null}
+        aviso={aviso}
+        pedidosHref={mesa ? `/mesa/${mesa.codigo}/pedidos` : undefined}
+      />
       <div className="space-y-3 pb-6">
         {mesa ? null : <AvisoSoConsulta />}
         {mesa && loja.tipo === "modelo" ? <AvisoDemonstracao /> : null}

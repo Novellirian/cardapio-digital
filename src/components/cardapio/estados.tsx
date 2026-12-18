@@ -80,3 +80,28 @@ export function CardapioCarregando() {
     </main>
   );
 }
+
+/** Esqueleto exibido enquanto os pedidos da mesa carregam (o título já está na página). */
+export function PedidosCarregando() {
+  return (
+    <div aria-busy="true" aria-label="Carregando os pedidos da mesa…">
+      <div className="mt-3 h-6 w-64 animate-pulse rounded-full bg-carvao-2" />
+      <div className="mt-14 grid grid-cols-2 gap-3">
+        <div className="h-32 animate-pulse rounded-2xl bg-carvao-2" />
+        <div className="h-32 animate-pulse rounded-2xl bg-carvao-2" />
+      </div>
+      <div className="mt-16 h-20 animate-pulse rounded-2xl bg-carvao-2" />
+      <div className="mt-5 h-64 animate-pulse rounded-2xl bg-carvao-2" />
+    </div>
+  );
+}
+
+/** Aviso dentro de uma página que já tem título (mesa inválida, loja expirada). */
+export function AvisoNaPagina({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <div className="mt-10 rounded-3xl border border-dashed border-border px-6 py-12 text-center">
+      <h2 className="titulo-letreiro text-4xl text-balance text-creme">{titulo}</h2>
+      <p className="mt-3 text-pretty text-fumaca">{children}</p>
+    </div>
+  );
+}

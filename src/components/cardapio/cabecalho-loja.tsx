@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { QrCode } from "lucide-react";
+import { BellRing, QrCode } from "lucide-react";
 import { NomeDaLoja } from "@/components/nome-da-loja";
 import { SeloDemonstrativo } from "@/components/selo-demonstrativo";
 import { urlDaFoto } from "@/lib/fotos";
@@ -12,6 +12,8 @@ type Props = {
   loja: LojaPublica;
   mesaNome: string | null;
   aviso: AvisoSituacao;
+  /** Endereço de "Pedidos da mesa", só no cardápio aberto pelo QR (CHAM-01, CONTA-03). */
+  pedidosHref?: string;
 };
 
 const COR_DO_ESTADO: Record<AvisoSituacao["estado"], string> = {
@@ -21,7 +23,7 @@ const COR_DO_ESTADO: Record<AvisoSituacao["estado"], string> = {
 };
 
 /** Topo do cardápio: nome, descrição, situação da loja e a mesa (CARD-01, CARD-10). */
-export function CabecalhoLoja({ loja, mesaNome, aviso }: Props) {
+export function CabecalhoLoja({ loja, mesaNome, aviso, pedidosHref }: Props) {
   const capa = loja.capa_path ? urlDaFoto(loja.capa_path) : null;
 
   return (
@@ -63,17 +65,26 @@ export function CabecalhoLoja({ loja, mesaNome, aviso }: Props) {
           </p>
         ) : null}
 
-        <div
-          className="entrada mt-6 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-border bg-carvao-2/90 px-4 py-2.5 text-sm [animation-delay:160ms]"
-        >
-          <span className="relative flex size-2.5" aria-hidden>
-            {aviso.estado === "aberta" ? (
-              <span className="absolute inset-0 animate-ping rounded-full bg-aberto/70 [animation-duration:2.4s]" />
-            ) : null}
-            <span className={cn("relative size-2.5 rounded-full", COR_DO_ESTADO[aviso.estado])} />
-          </span>
-          <strong className="font-semibold text-creme">{aviso.titulo}</strong>
-          {aviso.detalhe ? <span className="text-fumaca">· {aviso.detalhe}</span> : null}
+        <div className="entrada mt-6 flex flex-wrap items-center gap-2 [animation-delay:160ms]">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-border bg-carvao-2/90 px-4 py-2.5 text-sm">
+            <span className="relative flex size-2.5" aria-hidden>
+              {aviso.estado === "aberta" ? (
+                <span className="absolute inset-0 animate-ping rounded-full bg-aberto/70 [animation-duration:2.4s]" />
+              ) : null}
+              <span className={cn("relative size-2.5 rounded-full", COR_DO_ESTADO[aviso.estado])} />
+            </span>
+            <strong className="font-semibold text-creme">{aviso.titulo}</strong>
+            {aviso.detalhe ? <span className="text-fumaca">· {aviso.detalhe}</span> : null}
+          </div>
+          {pedidosHref ? (
+            <Link
+              href={pedidosHref}
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-brasa/50 bg-carvao/80 px-4 py-2 text-sm font-semibold text-creme transition-colors hover:border-brasa hover:bg-carvao-2"
+            >
+              <BellRing className="size-4 text-brasa" aria-hidden />
+              Garçom, pedidos e conta
+            </Link>
+          ) : null}
         </div>
       </div>
     </header>
@@ -96,9 +107,9 @@ export function AvisoSoConsulta() {
 }
 
 /** Aviso da mesa da loja modelo: ninguém prepara o pedido (DEMO-08). */
-export function AvisoDemonstracao() {
+export function AvisoDemonstracao({ className = "mx-auto max-w-5xl px-5 sm:px-8" }: { className?: string }) {
   return (
-    <div className="mx-auto max-w-5xl px-5 sm:px-8">
+    <div className={className}>
       <p className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-fumaca">
         Este é um cardápio de demonstração: ninguém vai preparar este pedido. Quer ver como a loja
         recebe?{" "}
