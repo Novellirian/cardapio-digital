@@ -47,7 +47,9 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 
 - `src/app/`: páginas (App Router). Cache Components está ligado (padrão do Next 16.5).
 - `src/components/`: componentes do projeto; `src/components/ui/`: componentes do shadcn/ui.
-- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado.
+- `src/components/cardapio/`: telas do cliente (cabeçalho da loja, menu de categorias, cartão e janela do produto, barra e tela do carrinho, estados de aviso).
+- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `horario.ts` (textos de horário).
+- `public/fotos/modelo/`: fotos da loja modelo (o banco guarda `modelo/<arquivo>`, ver DT-21).
 - `supabase/`: configuração, migrations, dados iniciais em `seeds/` (`01_loja_modelo.sql` vai para produção; `02_somente_local.sql` nunca) e testes pgTAP em `tests/database/`.
 - `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.
 
@@ -74,7 +76,7 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 
 ## Ferramentas
 
-- **Chrome DevTools MCP**: conferir telas em 375 e 1280 px, navegação por teclado e rodar o Lighthouse.
+- **Chrome DevTools MCP**: conferir telas em 375 e 1280 px, navegação por teclado e rodar o Lighthouse. Sem ele, use o Playwright (já instalado; `npx playwright install chromium` na primeira vez) para capturas e teclado, e `npx lighthouse` com `CHROME_PATH` apontando para o Chromium do Playwright. Meça o Lighthouse no build de produção (`npm run build` e `npx next start`), mais de uma vez: neste computador a nota varia bastante entre execuções.
 - Skills: `frontend-design` (propostas visuais), `vercel-react-best-practices` (ao escrever ou revisar componentes), `web-design-guidelines` (revisão de acessibilidade e UX ao fim das fases com tela).
 
 ## Ao terminar cada fase

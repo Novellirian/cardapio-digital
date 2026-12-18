@@ -9,7 +9,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-17:** planejamento concluído e documentos criados.
 - **2026-12-18:** fase 0 concluída (projeto Next.js, Supabase local, testes e CI).
 - **2026-12-18:** fase 1 concluída (estrutura do banco, regras de acesso, cardápio público, fotos, dados da loja modelo e 84 testes pgTAP).
-- **Próximo passo:** fase 2, cardápio do cliente, começando pela proposta de identidade visual.
+- **2026-12-18:** fase 2 quase concluída (identidade visual, fotos, página inicial, cardápio da mesa e de consulta, produto com adicionais, carrinho e estados). Falta confirmar o Lighthouse ≥ 90 em `/mesa/[codigo]`: localmente deu entre 85 e 92.
+- **Próximo passo:** medir o Lighthouse de `/mesa/[codigo]` de novo (de preferência já publicado, na fase 7) e seguir para a fase 3, pedido e pedidos da mesa.
 
 ## Escopo da v1
 
@@ -140,14 +141,15 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 2 · Cardápio do cliente (M)
 
-- [ ] **Proposta de identidade visual** da Brasa & Fumaça (cores, tipografia, layout do cardápio) e aprovação antes de implementar.
-- [ ] Escolher as fotos (Unsplash ou Pexels, sem marcas visíveis) e otimizar.
-- [ ] Página inicial de apresentação.
-- [ ] `/cardapio` e `/mesa/[codigo]`: situação da loja, menu de categorias (fixo, acompanha a rolagem, funciona no teclado), lista de produtos.
-- [ ] Produto com adicionais (`CARD-06` a `CARD-09`, `CARR-06`, `CARR-07`), com foco e leitor de tela.
-- [ ] Carrinho (Zustand, `CARR-01` a `CARR-05`).
-- [ ] Estados: fechada, pausada, esgotado, mesa inválida, sem foto.
-- [ ] Testes Vitest: preço da linha, regras dos grupos, texto da próxima abertura.
+- [x] **Identidade visual** da Brasa & Fumaça (cores, tipografia, layout do cardápio). A etapa de proposta foi dispensada pelo dono do projeto (DT-21).
+- [x] Escolher as fotos (Unsplash ou Pexels, sem marcas visíveis) e otimizar.
+- [x] Página inicial de apresentação (o botão "Testar o painel" aparece desativado até a fase 6).
+- [x] `/cardapio` e `/mesa/[codigo]`: situação da loja, menu de categorias (fixo, acompanha a rolagem, funciona no teclado), lista de produtos.
+- [x] Produto com adicionais (`CARD-06` a `CARD-09`, `CARR-06`, `CARR-07`), com foco e leitor de tela.
+- [x] Carrinho (Zustand, `CARR-01` a `CARR-05`), com a tela `/mesa/[codigo]/carrinho` para revisar os itens; o envio entra na fase 3.
+- [x] Estados: fechada, pausada, esgotado, mesa inválida, sem foto.
+- [x] Testes Vitest: preço da linha, regras dos grupos, texto da próxima abertura.
+- [ ] Lighthouse ≥ 90 no celular em `/mesa/[codigo]` confirmado (local: 85 a 92; `/`, `/cardapio` e o carrinho ficaram entre 88 e 96 com o servidor já aquecido). Acessibilidade, boas práticas e SEO: 100 (o SEO da página da mesa fica em 63 de propósito, porque ela não deve aparecer em buscadores).
 
 **Pronto quando:** em 375 px dá para montar um carrinho com adicionais usando só o teclado, e o Lighthouse no celular dá ≥ 90 em `/mesa/[codigo]`.
 
@@ -248,9 +250,11 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 | 2026-12-17 | Fotos de banco gratuito (Unsplash ou Pexels), com créditos no README. |
 | 2026-12-17 | Sem captcha no início; Turnstile só se houver abuso. |
 | 2026-12-17 | Loja fictícia: Brasa & Fumaça Burger. |
+| 2026-12-18 | Identidade visual feita direto, sem proposta prévia, a pedido do dono do projeto (DT-21). |
+| 2026-12-18 | Um carrinho por mesa, não por loja (`CARR-01`, DT-12). |
+| 2026-12-18 | Fotos da loja modelo como arquivos estáticos do site (DT-21). |
 
 ## Pendências
 
-- Identidade visual: proposta na fase 2.
 - Layout do painel: proposta na fase 4.
 - Repositório no GitHub: antes da fase 7.

@@ -69,7 +69,7 @@ Na v1 existe só o papel "dono". Papéis de garçom e cozinha ficam para depois 
 
 ## Carrinho
 
-- **CARR-01** O carrinho fica guardado no próprio celular, sem cadastro. Há um carrinho por loja.
+- **CARR-01** O carrinho fica guardado no próprio celular, sem cadastro. Há um carrinho por mesa (por QR code), porque o pedido vai para a mesa em que o cliente está.
 - **CARR-02** O carrinho é descartado 12 horas depois da última alteração e esvaziado depois de um envio bem-sucedido.
 - **CARR-03** Cada linha do carrinho é produto + opções escolhidas + observação + quantidade. A mesma combinação soma a quantidade; qualquer diferença vira outra linha.
 - **CARR-04** Quantidade de 1 a 20 por linha, no máximo 30 linhas. Observação do item: até 140 caracteres.

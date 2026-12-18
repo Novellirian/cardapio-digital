@@ -220,8 +220,9 @@ Todas `security definer`, com `set search_path = ''`. Erros esperados de negóci
 
 | Função | O que faz | Regras |
 |---|---|---|
-| `cardapio_da_mesa(codigo)` | Loja, mesa, situação (aberta, pausada, próxima abertura) e cardápio visível | `CARD-*`, `HOR-04`, `MESA-04` |
+| `cardapio_da_mesa(codigo)` | Loja (com os horários), mesa, situação (aberta, pausada, próxima abertura) e cardápio visível | `CARD-*`, `HOR-04`, `HOR-08`, `MESA-04` |
 | `cardapio_principal()` | O mesmo, sem mesa, da loja que não é de teste (só consulta) | `CARD-10` |
+| `mesa_de_demonstracao()` | Código da primeira mesa ativa da loja modelo, para "Abrir o cardápio como cliente"; nulo numa instalação real | `DEMO-01`, `DEMO-12` |
 | `pedidos_da_mesa(codigo)` | Pedidos da conta aberta, total e chamados abertos | `CONTA-03`, `CONTA-04` |
 | `criar_pedido(codigo_mesa, chave, nome, observacao, itens, total_esperado)` | Valida tudo, recalcula, cria pedido, itens, cópias e evento; abre a conta se preciso. Devolve número e código do cliente | `PED-*`, `CONTA-01` |
 | `cancelar_pedido_cliente(codigo_cliente)` | Cancela se ainda estiver `recebido` | `STAT-05` |
@@ -263,12 +264,13 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 
 - Bucket `fotos`, público para leitura; até 2 MB; tipos `image/jpeg`, `image/png` e `image/webp`.
 - Caminho `{loja_id}/{uuid}.webp`. Políticas em `storage.objects`: criar, alterar e excluir só para membros da loja do primeiro segmento do caminho.
-- As lojas de teste usam as fotos da loja modelo pelo mesmo caminho, sem copiar. Como não são membros da loja modelo, não conseguem apagá-las.
+- **Fotos da loja modelo** não ficam no bucket: são arquivos estáticos do site em `public/fotos/modelo/`, e o caminho guardado no banco começa com `modelo/` (ex.: `modelo/duplo-smash.webp`). Assim o banco de produção não precisa de envio de arquivos, e ninguém consegue gravar nesse caminho (o primeiro segmento não é o id de uma loja). Ver DT-21.
+- As lojas de teste usam as fotos da loja modelo pelo mesmo caminho, sem copiar.
 - Arquivos são removidos pela API do Storage, na rota de limpeza (a exclusão direta na tabela do Storage é bloqueada pelo Supabase).
 
 ## Dados iniciais
 
-- **Local e produção** (`supabase/seeds/01_loja_modelo.sql`): loja modelo "Brasa & Fumaça Burger" (id fixo `00000000-0000-4000-8000-000000000001`, `tipo = 'modelo'`, horário de dia inteiro), Mesas 1 a 6 (copiadas para cada loja de teste) e o cardápio: 4 categorias, 17 produtos com preços fictícios e 8 grupos de adicionais. O "Petit gâteau" e a opção "Ovo frito" vêm esgotados de propósito, para a demo mostrar esses estados.
+- **Local e produção** (`supabase/seeds/01_loja_modelo.sql`): loja modelo "Brasa & Fumaça Burger" (id fixo `00000000-0000-4000-8000-000000000001`, `tipo = 'modelo'`, horário de dia inteiro, foto de capa), Mesas 1 a 6 (copiadas para cada loja de teste) e o cardápio: 4 categorias, 17 produtos com preços fictícios e 8 grupos de adicionais. O "Petit gâteau" e a opção "Ovo frito" vêm esgotados de propósito, e a "Batata com cheddar e bacon" vem sem foto, para a demo mostrar esses estados.
 - **Só local** (`supabase/seeds/02_somente_local.sql`): conta da equipe `equipe@example.com` / `senha-local-123` e o código fixo `mesa-1-local` na Mesa 1 (http://localhost:3000/mesa/mesa-1-local).
 - **Produção:** a conta do dono é criada à mão no painel do Supabase, fora do Git.
 - **Testes:** os testes pgTAP criam os próprios dados (incluindo uma segunda loja) dentro de transações desfeitas no final.

@@ -86,6 +86,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Por quê:** o cliente não tem conta, o estado é pequeno, e o carrinho sobrevive a recarregar a página.
 - **Alternativas:** Context + `localStorage` manual (mais código para o mesmo resultado); carrinho no servidor (exigiria sessão para anônimos).
 - **Consequências:** cuidado com a hidratação (o carrinho só aparece depois de carregar no navegador).
+- **Atualização (2026-12-18):** um carrinho por mesa, guardado pelo código do QR (`CARR-01`), porque as funções públicas não expõem o id da loja e o pedido vai para a mesa do QR. O estado fica em `src/lib/carrinho-store.ts`, e as regras puras, testadas, em `src/lib/carrinho.ts`.
 
 ## DT-13 · Tailwind CSS v4 e shadcn/ui
 
@@ -134,3 +135,11 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Decisão:** Vercel Hobby e Supabase Free, ambos na região de São Paulo.
 - **Por quê:** custo zero e menor latência para quem está no Brasil.
 - **Consequências:** o Vercel Hobby é só para uso não comercial (ok para portfólio). Um cliente real precisa de contas no nome dele e, possivelmente, de planos pagos; o Supabase Pro elimina a pausa por inatividade.
+
+## DT-21 · Identidade visual e fotos da loja modelo
+
+- **Decisão (2026-12-18):** tema escuro único, "carvão e brasa": fundo carvão quente (`#15110e`), texto creme (`#f5ebdd`), destaque laranja-brasa (`#ff6b2c`) e âmbar (`#ffb547`) no foco do teclado. Tipografia: Big Shoulders (títulos em caixa alta condensada, como letreiro), Bricolage Grotesque (texto) e Instrument Serif itálica só no "&" e em palavras de destaque. Grão sutil por cima da página. As cores e fontes ficam em `src/app/globals.css` e `src/app/layout.tsx`; o botão do shadcn/ui foi ajustado (pílula, altura mínima de 44 px).
+- **Fotos:** 17 fotos do Unsplash (16 produtos e a capa) (licença gratuita, sem marcas visíveis), recortadas em 4:3 e convertidas para WebP, ficam em `public/fotos/modelo/` (cerca de 750 KB no total). O banco guarda `modelo/<arquivo>` e `src/lib/fotos.ts` decide de onde servir: arquivos estáticos (otimizados pelo `next/image`) ou o bucket do Supabase. Créditos no README.
+- **Por quê:** as fotos da casa são escuras, o cardápio é usado à noite, na mesa, e o fundo escuro valoriza a comida. O dono do projeto dispensou a etapa de proposta e aprovação nesta fase. Com as fotos no próprio site, a loja modelo funciona em produção sem enviar arquivos ao Supabase.
+- **Alternativas:** tema claro de papel kraft (bonito, mas briga com as fotos escuras); enviar as fotos ao bucket por script (mais uma etapa na publicação e uso da cota gratuita).
+- **Consequências:** a fonte de título usa pesos fixos (700 e 800), porque o arquivo variável pesava quase 60 KB; a serifa de acento não é pré-carregada. A janela do produto é baixada depois que a página abre (`next/dynamic`).
