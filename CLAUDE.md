@@ -36,7 +36,10 @@ Manter esta lista atualizada.
 - `npx supabase db reset`: recria o banco local com as migrations e os dados de exemplo
 - `npx supabase migration new <nome>`: cria uma migration
 - `npx supabase test db`: testes do banco (pgTAP)
-- `npm run db:tipos`: regenera os tipos TypeScript do banco (rodar depois de cada migration)
+- `npm run db:tipos`: regenera os tipos TypeScript do banco em `src/lib/supabase/tipos-banco.ts` (rodar depois de cada migration)
+- `npx supabase issues`: verificador de segurança e desempenho do Supabase (rodar ao fim de mudanças no banco)
+
+Local: login da equipe `equipe@example.com` / `senha-local-123`; Mesa 1 em http://localhost:3000/mesa/mesa-1-local (ver `supabase/seeds/02_somente_local.sql`). Supabase Studio em http://127.0.0.1:54323.
 
 Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase local é configurado em `supabase/config.jsonc`, e as chaves locais ficam em `.env.local` (fora do Git; modelo em `.env.example`).
 
@@ -45,7 +48,7 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 - `src/app/`: páginas (App Router). Cache Components está ligado (padrão do Next 16.5).
 - `src/components/`: componentes do projeto; `src/components/ui/`: componentes do shadcn/ui.
 - `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado.
-- `supabase/`: configuração, migrations, `seed.sql` e testes pgTAP em `supabase/tests/database/`.
+- `supabase/`: configuração, migrations, dados iniciais em `seeds/` (`01_loja_modelo.sql` vai para produção; `02_somente_local.sql` nunca) e testes pgTAP em `tests/database/`.
 - `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.
 
 ## Regras de trabalho

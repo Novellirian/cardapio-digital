@@ -8,7 +8,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 
 - **2026-12-17:** planejamento concluído e documentos criados.
 - **2026-12-18:** fase 0 concluída (projeto Next.js, Supabase local, testes e CI).
-- **Próximo passo:** fase 1, banco e segurança.
+- **2026-12-18:** fase 1 concluída (estrutura do banco, regras de acesso, cardápio público, fotos, dados da loja modelo e 84 testes pgTAP).
+- **Próximo passo:** fase 2, cardápio do cliente, começando pela proposta de identidade visual.
 
 ## Escopo da v1
 
@@ -127,15 +128,15 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 1 · Banco e segurança (M/G)
 
-- [ ] Migration com tipos, tabelas, chaves compostas, checagens e índices ([modelo-de-dados.md](modelo-de-dados.md)).
-- [ ] RLS e permissões por coluna em todas as tabelas; schema `privado` com `eh_membro` e `situacao_loja`.
-- [ ] Funções `cardapio_da_mesa` e `cardapio_principal`.
-- [ ] Bucket `fotos` e políticas.
-- [ ] Dados iniciais: loja modelo, Mesas 1 a 6, cardápio completo com preços fictícios, usuário dono local.
-- [ ] Testes pgTAP de isolamento (lista no modelo de dados) e de horário (`HOR-01` a `HOR-06`).
-- [ ] Tipos TypeScript gerados.
+- [x] Migration com tipos, tabelas, chaves compostas, checagens e índices ([modelo-de-dados.md](modelo-de-dados.md)).
+- [x] RLS e permissões por coluna em todas as tabelas; schema `privado` com `pode_acessar` e `situacao_loja`.
+- [x] Funções `cardapio_da_mesa` e `cardapio_principal`.
+- [x] Bucket `fotos` e políticas.
+- [x] Dados iniciais: loja modelo, Mesas 1 a 6, cardápio completo com preços fictícios, usuário dono local.
+- [x] Testes pgTAP de isolamento (lista no modelo de dados) e de horário (`HOR-01` a `HOR-06`).
+- [x] Tipos TypeScript gerados (`src/lib/supabase/tipos-banco.ts`).
 
-**Pronto quando:** `npx supabase db reset` e `npx supabase test db` passam, e o verificador de segurança do Supabase Studio local não aponta problemas.
+**Pronto quando:** `npx supabase db reset` e `npx supabase test db` passam, e o verificador de segurança do Supabase (`npx supabase issues`) não aponta problemas.
 
 ### Fase 2 · Cardápio do cliente (M)
 
@@ -252,5 +253,4 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 - Identidade visual: proposta na fase 2.
 - Layout do painel: proposta na fase 4.
-- Cardápio detalhado da loja modelo: fase 1.
 - Repositório no GitHub: antes da fase 7.

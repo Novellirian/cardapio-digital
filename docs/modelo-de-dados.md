@@ -196,7 +196,7 @@ A equipe cria informando só `nome` e `ordem`, e altera só `nome`, `ativa` e `o
 
 ## Acesso (RLS)
 
-As políticas usam `(select privado.eh_membro(loja_id))`, no formato recomendado pelo Supabase para a função ser avaliada uma vez por consulta.
+As políticas usam `privado.pode_acessar(loja_id)`: verdadeiro quando o usuário logado é membro da loja. A função é `security definer`, para ler `membros_loja` sem recursão de políticas.
 
 | Tabela | Equipe (membro da loja) | Cliente anônimo |
 |---|---|---|
@@ -206,7 +206,11 @@ As políticas usam `(select privado.eh_membro(loja_id))`, no formato recomendado
 | `mesas` | ler, criar, alterar as colunas permitidas, excluir | nada |
 | `comandas`, `pedidos`, `itens_pedido`, `itens_pedido_opcoes`, `pedido_eventos`, `chamados` | só ler; mudanças apenas pelas funções abaixo | nada |
 
-Defesa extra: uma política restritiva impede que usuários anônimos da demonstração (`is_anonymous` no token) alcancem qualquer loja que não seja do tipo `teste`.
+Defesa extra: a mesma função recusa usuários anônimos da demonstração (`is_anonymous` no token) em qualquer loja que não seja do tipo `teste`, mesmo que alguém os vincule a ela.
+
+Permissões: `authenticated` nunca recebe `INSERT` ou `UPDATE` na tabela inteira, só nas colunas listadas na migration `regras_de_acesso`; `anon` não recebe nenhuma permissão em tabela. Um teste pgTAP (`01_estrutura`) garante essas duas regras.
+
+Erros de negócio em gatilhos e funções usam SQLSTATE `P0001`, com a mensagem igual a um código curto (`horario_sobreposto`, `mesa_com_conta_aberta`). A interface traduz o código para o texto da regra.
 
 ## Funções
 
@@ -243,7 +247,11 @@ O cadastro do cardápio, das mesas e dos horários usa as tabelas direto, proteg
 
 **Internas (schema `privado`, fora da API)**
 
-`eh_membro(loja_id)`, `situacao_loja(loja_id, momento)` (aberta, pausada, próxima abertura), `copiar_loja(origem, destino)` e `gerar_codigo()`.
+- Acesso: `pode_acessar(loja_id)`, `uuid_ou_nulo(texto)` (caminhos do Storage).
+- Horário: `minutos(hora)`, `faixa_semanal(dia, abre, fecha)` e `semana_seguinte(faixa)` (cada intervalo vira uma faixa de minutos da semana, com domingo 00:00 = 0) e `situacao_loja(loja_id, momento)`, que devolve `aberta`, `pausada`, `aceita_pedidos`, `proxima_abertura` e `fuso_horario`.
+- Cardápio: `dados_publicos_loja(loja_id)` e `montar_cardapio(loja_id)`.
+- Gatilhos: `validar_horario()` (`HOR-01`), `validar_desativacao_mesa()` (`MESA-05`), `definir_atualizado_em()`.
+- Outras: `gerar_codigo()`; `copiar_loja(origem, destino)` entra na fase 6.
 
 A execução padrão para `public` é revogada em tudo que não é público. O Postgres concede essa permissão a todos por padrão.
 
@@ -260,8 +268,8 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 
 ## Dados iniciais
 
-- **Local e produção:** loja modelo "Brasa & Fumaça Burger" (`tipo = 'modelo'`, horário de dia inteiro), Mesas 1 a 6 (copiadas para cada loja de teste) e o cardápio completo: categorias (Burgers, Acompanhamentos, Bebidas, Sobremesas), produtos com preços fictícios e os grupos "Ponto da carne" (escolha 1, obrigatório), "Turbine seu burger" (até 3), "Molhos extras" (até 2) e "Tamanho da batata" (escolha 1, obrigatório). O cardápio detalhado é escrito na fase 1.
-- **Só local:** usuário dono da loja modelo, com e-mail e senha de desenvolvimento.
+- **Local e produção** (`supabase/seeds/01_loja_modelo.sql`): loja modelo "Brasa & Fumaça Burger" (id fixo `00000000-0000-4000-8000-000000000001`, `tipo = 'modelo'`, horário de dia inteiro), Mesas 1 a 6 (copiadas para cada loja de teste) e o cardápio: 4 categorias, 17 produtos com preços fictícios e 8 grupos de adicionais. O "Petit gâteau" e a opção "Ovo frito" vêm esgotados de propósito, para a demo mostrar esses estados.
+- **Só local** (`supabase/seeds/02_somente_local.sql`): conta da equipe `equipe@example.com` / `senha-local-123` e o código fixo `mesa-1-local` na Mesa 1 (http://localhost:3000/mesa/mesa-1-local).
 - **Produção:** a conta do dono é criada à mão no painel do Supabase, fora do Git.
 - **Testes:** os testes pgTAP criam os próprios dados (incluindo uma segunda loja) dentro de transações desfeitas no final.
 
@@ -274,9 +282,11 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 5. O papel `anon` não lê nenhuma tabela.
 6. O papel `anon` não executa funções da equipe, da limpeza nem as internas.
 7. Usuário anônimo da demonstração só alcança a própria loja de teste.
-8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas.
+8. `pedidos_da_mesa` não devolve pedidos de outra mesa nem de contas fechadas. *(fase 3)*
 9. Envio de foto para a pasta de outra loja é recusado.
-10. Transições de status fora de `STAT-01` são recusadas.
+10. Transições de status fora de `STAT-01` são recusadas. *(fase 4)*
+
+Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
 
 ## Retenção
 
