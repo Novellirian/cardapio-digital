@@ -1,0 +1,1 @@
+-- Dados iniciais: entram na fase 1 (loja modelo, mesas e cardápio).
