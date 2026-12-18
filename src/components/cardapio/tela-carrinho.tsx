@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, CircleCheck, Minus, Plus, ReceiptText, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SeloDemonstrativo } from "@/components/selo-demonstrativo";
 import {
@@ -15,15 +15,24 @@ import {
 } from "@/lib/carrinho";
 import { useCarrinho, useCarrinhoCarregado, useLinhas } from "@/lib/carrinho-store";
 import { formatarPreco } from "@/lib/dinheiro";
-import { CarregarCarrinho } from "./carregar-carrinho";
+import { numeroDoPedido } from "@/lib/pedidos/mensagens";
+import { useMeusPedidosCarregados } from "@/lib/pedidos-store";
+import { cn } from "@/lib/utils";
+import { CarregarDoAparelho } from "./carregar-do-aparelho";
+import { EnvioPedido, type ProblemaDaLinha } from "./envio-pedido";
 import { FotoProduto } from "./foto-produto";
 
-/** Carrinho da mesa: revisar itens, mudar quantidades e remover (CARR-03 a CARR-05, CARR-08). */
+/** Carrinho da mesa: revisar itens, mudar quantidades, remover e enviar (CARR-03 a CARR-08, PED-02, PED-03). */
 export function TelaCarrinho({ codigo }: { codigo: string }) {
-  const carregado = useCarrinhoCarregado();
+  const carrinhoCarregado = useCarrinhoCarregado();
+  const pedidosCarregados = useMeusPedidosCarregados();
+  const carregado = carrinhoCarregado && pedidosCarregados;
   const linhas = useLinhas(codigo);
   const mesaNome = useCarrinho((estado) => estado.carrinhos[codigo]?.mesaNome);
   const restaurar = useCarrinho((estado) => estado.restaurar);
+  const esvaziar = useCarrinho((estado) => estado.esvaziar);
+  const [problemas, setProblemas] = useState<Record<string, ProblemaDaLinha>>({});
+  const [enviado, setEnviado] = useState<number | null>(null);
   const [removida, setRemovida] = useState<{ linha: LinhaCarrinho; posicao: number; mesaNome: string } | null>(null);
   const voltar = `/mesa/${codigo}`;
 
@@ -36,7 +45,7 @@ export function TelaCarrinho({ codigo }: { codigo: string }) {
 
   return (
     <main id="conteudo" className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-4 pb-10 sm:px-6">
-      <CarregarCarrinho />
+      <CarregarDoAparelho />
       <div className="flex items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href={voltar}>
@@ -52,7 +61,9 @@ export function TelaCarrinho({ codigo }: { codigo: string }) {
       </h1>
       {mesaNome ? <p className="mt-2 text-fumaca">Para a {mesaNome}</p> : null}
 
-      {!carregado ? (
+      {enviado !== null ? (
+        <PedidoEnviado numero={enviado} pedidos={`/mesa/${codigo}/pedidos`} />
+      ) : !carregado ? (
         <div className="mt-8 space-y-3" aria-busy="true" aria-label="Carregando o carrinho…">
           {[1, 2].map((i) => (
             <div key={i} className="h-28 animate-pulse rounded-2xl bg-carvao-2" />
@@ -68,12 +79,13 @@ export function TelaCarrinho({ codigo }: { codigo: string }) {
                 key={linha.chave}
                 codigo={codigo}
                 linha={linha}
+                problema={problemas[linha.chave]}
                 onRemovida={() => setRemovida({ linha, posicao, mesaNome: mesaNome ?? "" })}
               />
             ))}
           </ul>
 
-          <section aria-label="Resumo" className="mt-6 rounded-2xl border border-border bg-carvao-2 p-5">
+          <section aria-label="Resumo e envio" className="mt-6 rounded-2xl border border-border bg-carvao-2 p-5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-fumaca">
                 {quantidadeDeItens(linhas) === 1 ? "1 item" : `${quantidadeDeItens(linhas)} itens`}
@@ -88,17 +100,28 @@ export function TelaCarrinho({ codigo }: { codigo: string }) {
             <p className="mt-3 text-sm text-fumaca">
               Os valores são uma prévia: o valor final é conferido pela loja no envio.
             </p>
-            <Button size="lg" className="mt-5 w-full" disabled>
-              Enviar pedido
-            </Button>
-            <p className="mt-3 text-center text-sm text-fumaca">
-              O envio para a cozinha chega na próxima etapa desta demonstração.
-            </p>
+            <EnvioPedido
+              codigo={codigo}
+              linhas={linhas}
+              onProblemas={setProblemas}
+              onEnviado={(numero) => {
+                setEnviado(numero);
+                esvaziar(codigo);
+              }}
+            />
           </section>
 
-          <Button asChild variant="outline" className="mt-4 self-center">
-            <Link href={voltar}>Adicionar mais itens</Link>
-          </Button>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <Button asChild variant="outline">
+              <Link href={voltar}>Adicionar mais itens</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href={`/mesa/${codigo}/pedidos`}>
+                <ReceiptText aria-hidden />
+                Pedidos da mesa
+              </Link>
+            </Button>
+          </div>
         </>
       )}
 
@@ -124,20 +147,27 @@ export function TelaCarrinho({ codigo }: { codigo: string }) {
   );
 }
 
+const TEXTO_DO_PROBLEMA: Record<ProblemaDaLinha, string> = {
+  indisponivel: "Indisponível",
+  refazer: "Monte de novo",
+};
+
 function LinhaDoCarrinho({
   codigo,
   linha,
+  problema,
   onRemovida,
 }: {
   codigo: string;
   linha: LinhaCarrinho;
+  problema?: ProblemaDaLinha;
   onRemovida: () => void;
 }) {
   const alterar = useCarrinho((estado) => estado.alterarQuantidade);
   const remover = useCarrinho((estado) => estado.remover);
 
   return (
-    <li className="flex gap-4 rounded-2xl border border-border/70 bg-carvao-2 p-3">
+    <li className={cn("flex gap-4 rounded-2xl border bg-carvao-2 p-3", problema ? "border-destructive/70" : "border-border/70")}>
       {linha.fotoPath ? (
         <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-carvao-3">
           <FotoProduto caminho={linha.fotoPath} sizes="80px" />
@@ -145,7 +175,14 @@ function LinhaDoCarrinho({
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-lg leading-snug font-semibold text-creme">{linha.nome}</h2>
+          <h2 className="text-lg leading-snug font-semibold text-creme">
+            {linha.nome}
+            {problema ? (
+              <span className="ml-2 inline-block rounded-full bg-destructive/15 px-2 py-0.5 align-middle text-xs font-bold text-destructive">
+                {TEXTO_DO_PROBLEMA[problema]}
+              </span>
+            ) : null}
+          </h2>
           <p className="font-display text-2xl leading-none font-bold text-creme tabular-nums">
             {formatarPreco(precoDaLinha(linha))}
           </p>
@@ -211,6 +248,20 @@ function CarrinhoVazio({ voltar }: { voltar: string }) {
       <p className="text-lg text-creme">Seu carrinho está vazio.</p>
       <Button asChild>
         <Link href={voltar}>Ver o cardápio</Link>
+      </Button>
+    </div>
+  );
+}
+
+/** Confirmação do envio, enquanto a página "Pedidos da mesa" abre (PED-10). */
+function PedidoEnviado({ numero, pedidos }: { numero: number; pedidos: string }) {
+  return (
+    <div role="status" className="mt-12 flex flex-col items-center gap-4 rounded-3xl border border-aberto/40 bg-aberto/8 px-6 py-14 text-center">
+      <CircleCheck className="size-12 text-aberto" aria-hidden />
+      <p className="titulo-letreiro text-4xl text-creme">Pedido {numeroDoPedido(numero)} enviado</p>
+      <p className="text-fumaca">Abrindo os pedidos da mesa…</p>
+      <Button asChild variant="outline">
+        <Link href={pedidos}>Ver pedidos da mesa</Link>
       </Button>
     </div>
   );

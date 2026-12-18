@@ -1,5 +1,6 @@
 // Regras do carrinho, sem dependência de React (CARR-02 a CARR-05).
 import type { OpcaoEscolhida } from "./cardapio/adicionais";
+import type { PrecoAtual } from "./pedidos/tipos";
 
 export const QUANTIDADE_MAXIMA = 20;
 export const LINHAS_MAXIMAS = 30;
@@ -26,6 +27,11 @@ export type Carrinho = {
   linhas: LinhaCarrinho[];
   /** Data da última alteração, em milissegundos. */
   atualizadoEm: number;
+  /**
+   * Chave do envio em andamento (PED-07): gerada no primeiro toque em "Enviar" e mantida
+   * enquanto o carrinho não muda, para que um reenvio por falha de rede não duplique o pedido.
+   */
+  chaveEnvio?: string;
 };
 
 export type ResultadoAdicao =
@@ -99,4 +105,35 @@ export function descartarVencidos(carrinhos: Record<string, Carrinho>, agora: nu
       ([, c]) => c.linhas.length > 0 && agora - c.atualizadoEm <= VALIDADE_MS,
     ),
   );
+}
+
+/** Atualiza os preços das linhas com os valores atuais da loja (PED-03, PED-05). */
+export function aplicarPrecos(linhas: LinhaCarrinho[], precos: PrecoAtual[]): LinhaCarrinho[] {
+  const porIndice = new Map(precos.map((p) => [p.indice, p]));
+  return linhas.map((linha, indice) => {
+    const atual = porIndice.get(indice);
+    if (!atual) return linha;
+    return {
+      ...linha,
+      precoProdutoCentavos: atual.preco_produto_centavos,
+      opcoes: linha.opcoes.map((o) => ({ ...o, preco_centavos: atual.opcoes[o.id] ?? o.preco_centavos })),
+    };
+  });
+}
+
+export type ItemEnvio = {
+  produto_id: string;
+  quantidade: number;
+  observacao: string | null;
+  opcoes: string[];
+};
+
+/** Itens no formato que o banco recebe em `criar_pedido`. */
+export function itensParaEnvio(linhas: LinhaCarrinho[]): ItemEnvio[] {
+  return linhas.map((linha) => ({
+    produto_id: linha.produtoId,
+    quantidade: linha.quantidade,
+    observacao: linha.observacao || null,
+    opcoes: linha.opcoes.map((o) => o.id),
+  }));
 }

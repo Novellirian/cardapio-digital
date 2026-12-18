@@ -3,6 +3,8 @@ import {
   LINHAS_MAXIMAS,
   VALIDADE_MS,
   adicionarLinha,
+  aplicarPrecos,
+  itensParaEnvio,
   alterarQuantidade,
   descartarVencidos,
   precoDaLinha,
@@ -99,5 +101,31 @@ describe("validade", () => {
       vazio: { mesaNome: "Mesa 3", linhas: [], atualizadoEm: agora },
     };
     expect(Object.keys(descartarVencidos(carrinhos, agora))).toEqual(["recente"]);
+  });
+});
+
+describe("envio do carrinho", () => {
+  const linha = (preco: number, opcoes: { id: string; preco: number }[]): LinhaCarrinho => ({
+    chave: `p|${opcoes.map((o) => o.id).join(",")}|`,
+    produtoId: "p",
+    nome: "Produto",
+    fotoPath: null,
+    precoProdutoCentavos: preco,
+    opcoes: opcoes.map((o) => ({ id: o.id, nome: o.id, preco_centavos: o.preco, grupo: "G" })),
+    observacao: "",
+    quantidade: 2,
+  });
+
+  it("PED-05: troca os preços pelos atuais da loja, linha por linha", () => {
+    const linhas = [linha(1000, [{ id: "a", preco: 100 }]), linha(500, [])];
+    const atualizadas = aplicarPrecos(linhas, [{ indice: 0, preco_produto_centavos: 1200, opcoes: { a: 300 } }]);
+    expect(precoDaLinha(atualizadas[0])).toBe((1200 + 300) * 2);
+    expect(atualizadas[1]).toBe(linhas[1]);
+  });
+
+  it("PED-02: envia produto, quantidade, observação e opções", () => {
+    expect(itensParaEnvio([linha(1000, [{ id: "a", preco: 0 }])])).toEqual([
+      { produto_id: "p", quantidade: 2, observacao: null, opcoes: ["a"] },
+    ]);
   });
 });

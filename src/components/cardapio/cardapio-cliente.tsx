@@ -6,7 +6,7 @@ import type { Categoria, Produto } from "@/lib/cardapio/tipos";
 import type { NovaLinha } from "@/lib/carrinho";
 import { useCarrinho } from "@/lib/carrinho-store";
 import { BarraCarrinho } from "./barra-carrinho";
-import { CarregarCarrinho } from "./carregar-carrinho";
+import { CarregarDoAparelho } from "./carregar-do-aparelho";
 import { CartaoProduto } from "./cartao-produto";
 import type { ModoCardapio } from "./dialogo-produto";
 import { NavCategorias, idDaCategoria } from "./nav-categorias";
@@ -54,7 +54,7 @@ export function CardapioCliente({ categorias, modo, mesa }: Props) {
 
   return (
     <>
-      {mesa ? <CarregarCarrinho /> : null}
+      {mesa ? <CarregarDoAparelho /> : null}
       <NavCategorias categorias={categorias} />
 
       <div className="mx-auto max-w-5xl px-4 pt-8 pb-32 sm:px-7">

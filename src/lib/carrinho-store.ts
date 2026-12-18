@@ -4,9 +4,11 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { gerarChave } from "./chave";
 import {
   adicionarLinha,
   alterarQuantidade,
+  aplicarPrecos,
   descartarVencidos,
   removerLinha,
   type Carrinho,
@@ -14,6 +16,7 @@ import {
   type NovaLinha,
   type ResultadoAdicao,
 } from "./carrinho";
+import type { PrecoAtual } from "./pedidos/tipos";
 
 type EstadoCarrinho = {
   /** Carrinhos por código da mesa. */
@@ -24,6 +27,10 @@ type EstadoCarrinho = {
   esvaziar: (codigo: string) => void;
   /** Desfaz uma remoção, devolvendo a linha à mesma posição. */
   restaurar: (codigo: string, linha: LinhaCarrinho, posicao: number, mesaNome: string) => void;
+  /** Chave do envio (PED-07): a mesma enquanto o carrinho não muda. */
+  chaveDeEnvio: (codigo: string) => string;
+  /** Troca os preços pelos atuais da loja, quando o envio foi recusado por mudança de preço (PED-03). */
+  atualizarPrecos: (codigo: string, precos: PrecoAtual[]) => void;
 };
 
 const SEM_LINHAS: LinhaCarrinho[] = [];
@@ -31,6 +38,7 @@ const SEM_LINHAS: LinhaCarrinho[] = [];
 export const useCarrinho = create<EstadoCarrinho>()(
   persist(
     (set, get) => {
+      // Toda mudança nas linhas grava um carrinho novo, sem a chave de envio anterior.
       function gravar(codigo: string, linhas: LinhaCarrinho[], mesaNome?: string) {
         set((estado) => {
           const atual = estado.carrinhos[codigo];
@@ -71,6 +79,17 @@ export const useCarrinho = create<EstadoCarrinho>()(
           const linhas = get().carrinhos[codigo]?.linhas ?? SEM_LINHAS;
           if (linhas.some((l) => l.chave === linha.chave)) return;
           gravar(codigo, linhas.toSpliced(posicao, 0, linha), mesaNome);
+        },
+        chaveDeEnvio(codigo) {
+          const atual = get().carrinhos[codigo];
+          if (!atual) return gerarChave();
+          if (atual.chaveEnvio) return atual.chaveEnvio;
+          const chaveEnvio = gerarChave();
+          set((estado) => ({ carrinhos: { ...estado.carrinhos, [codigo]: { ...atual, chaveEnvio } } }));
+          return chaveEnvio;
+        },
+        atualizarPrecos(codigo, precos) {
+          gravar(codigo, aplicarPrecos(get().carrinhos[codigo]?.linhas ?? SEM_LINHAS, precos));
         },
       };
     },
