@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Cardápio digital com pedidos na mesa
 
 Projeto demonstrativo do portfólio (github.com/Novellirian/Rian). O cliente, sentado na hamburgueria, lê o QR code da mesa, vê o cardápio, faz o pedido, chama o garçom e pede a conta pelo celular. A equipe recebe tudo em tempo real num painel com login e cuida do cardápio, das mesas e da loja.
@@ -23,17 +25,28 @@ Next.js 16 (App Router) + TypeScript · Supabase (Postgres, Auth, Storage, Realt
 
 ## Comandos
 
-Disponíveis a partir da fase 0. Manter esta lista atualizada.
+Manter esta lista atualizada.
 
 - `npm run dev`: app em http://localhost:3000
-- `npm run lint`, `npm run typecheck`, `npm test`
+- `npm run lint`
+- `npm run typecheck`: gera os tipos de rota do Next e roda o `tsc`
+- `npm test`: Vitest uma vez (`npm run test:watch` para modo contínuo)
+- `npm run build`
 - `npx supabase start` / `npx supabase stop`: banco local (o Docker Desktop precisa estar aberto)
 - `npx supabase db reset`: recria o banco local com as migrations e os dados de exemplo
 - `npx supabase migration new <nome>`: cria uma migration
 - `npx supabase test db`: testes do banco (pgTAP)
 - `npm run db:tipos`: regenera os tipos TypeScript do banco (rodar depois de cada migration)
 
-Ambiente: Windows 11, PowerShell e Git Bash.
+Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase local é configurado em `supabase/config.jsonc`, e as chaves locais ficam em `.env.local` (fora do Git; modelo em `.env.example`).
+
+## Estrutura
+
+- `src/app/`: páginas (App Router). Cache Components está ligado (padrão do Next 16.5).
+- `src/components/`: componentes do projeto; `src/components/ui/`: componentes do shadcn/ui.
+- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado.
+- `supabase/`: configuração, migrations, `seed.sql` e testes pgTAP em `supabase/tests/database/`.
+- `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.
 
 ## Regras de trabalho
 

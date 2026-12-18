@@ -10,6 +10,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Por quê:** é a mesma base do portfólio; o cardápio é montado no servidor e abre rápido no celular; publicação gratuita na Vercel.
 - **Alternativas:** Vite + React (sem renderização no servidor pronta); Remix/React Router (menos familiar e sem ganho aqui).
 - **Consequências:** sessão do Supabase renovada no `proxy.ts` (o antigo `middleware.ts`) com `@supabase/ssr`. O cardápio pode ser guardado em cache por loja e invalidado quando a equipe edita; a situação aberta/fechada é sempre calculada na hora.
+- **Atualização (2026-12-18):** o projeto foi criado com o Next 16.5, que já vem com Cache Components ligado. Mantido: tudo é dinâmico por padrão, o que é cacheado é marcado com `'use cache'`, e o que depende da requisição (sessão, situação da loja) fica dentro de `<Suspense>`. Antes de usar uma API do Next, ler o guia correspondente em `node_modules/next/dist/docs/` (ver `AGENTS.md`).
 
 ## DT-02 · Supabase para banco, login, fotos e tempo real
 
@@ -90,7 +91,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 
 - **Decisão:** Tailwind v4 para estilo; componentes shadcn/ui (base Radix) copiados para o projeto.
 - **Por quê:** rapidez, e diálogos, menus e abas já vêm com foco, teclado e leitor de tela resolvidos, o que ajuda a cumprir AA.
-- **Consequências:** identidade visual própria por cima dos componentes, proposta e aprovada antes (fases 2 e 4).
+- **Consequências:** identidade visual própria por cima dos componentes, proposta e aprovada antes (fases 2 e 4). Instalado com o preset "Nova" sobre Radix; a função `cn` vem do pacote `cn`, do próprio shadcn, no lugar de `clsx` + `tailwind-merge`.
 
 ## DT-14 · Validação com Zod
 

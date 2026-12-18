@@ -6,8 +6,9 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 
 ## Situação
 
-- **2026-12-17:** planejamento concluído e documentos criados. Ainda não há código.
-- **Próximo passo:** fase 0. Antes dela, instalar o WSL2 e o Docker Desktop (ver "Pré-requisitos").
+- **2026-12-17:** planejamento concluído e documentos criados.
+- **2026-12-18:** fase 0 concluída (projeto Next.js, Supabase local, testes e CI).
+- **Próximo passo:** fase 1, banco e segurança.
 
 ## Escopo da v1
 
@@ -81,8 +82,8 @@ Detalhes e casos-limite em [regras-de-negocio.md](regras-de-negocio.md).
 | O quê | Quando | Observação |
 |---|---|---|
 | Node 24, npm, Git, VS Code + Claude Code | já instalados | O Next 16 pede Node 20.9 ou mais. Git sem formato configurado, então SHA-1 por padrão. |
-| WSL2 | antes da fase 0 | PowerShell como administrador: `wsl --install`, depois reiniciar. Precisa da virtualização ativada na BIOS. |
-| Docker Desktop | antes da fase 0 | Backend WSL2. Grátis para uso pessoal. Abrir antes de `npx supabase start`. |
+| WSL2 | instalado em 2026-12-17 | |
+| Docker Desktop | instalado em 2026-12-17 | Abrir antes de `npx supabase start`. |
 | Supabase CLI, Playwright | fases 0 e 8 | Instalados pelo npm no projeto, nada global. |
 | Repositório no GitHub | antes da fase 7 | Criado por você, vazio, formato padrão (SHA-1). Push só quando você pedir. |
 | Contas Supabase e Vercel | fase 7 | Grátis, com login pelo GitHub. |
@@ -111,16 +112,16 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 0 · Preparação (P)
 
-- [ ] (você) Instalar WSL2 e Docker Desktop.
-- [ ] Gerar o projeto com `npx create-next-app@latest` numa pasta temporária (TypeScript, ESLint, Tailwind, App Router, `src/`, alias `@/*`) e mover os arquivos para cá, porque o create-next-app recusa pasta com arquivos.
-- [ ] Manter o `AGENTS.md` gerado pelo Next (documentação da versão instalada), descartar o `CLAUDE.md` gerado e acrescentar `@AGENTS.md` no topo do nosso `CLAUDE.md`.
-- [ ] `git init --object-format=sha1`, se ainda não existir, e primeiro commit.
-- [ ] shadcn/ui, Vitest, Zod e Zustand.
-- [ ] Supabase CLI como dependência de desenvolvimento e `npx supabase init`.
-- [ ] Scripts `typecheck`, `test` e `db:tipos`.
-- [ ] `.env.example`; `.gitignore` cobrindo `.env*`, exceto o example.
-- [ ] Workflow do GitHub Actions: lint, tipos, testes, build e `supabase test db` (passa a rodar quando o repositório existir).
-- [ ] Página provisória com o selo "Projeto demonstrativo".
+- [x] Instalar WSL2 e Docker Desktop.
+- [x] Gerar o projeto com `npx create-next-app@latest` numa pasta temporária (TypeScript, ESLint, Tailwind, App Router, `src/`, alias `@/*`) e mover os arquivos para cá, porque o create-next-app recusa pasta com arquivos.
+- [x] Manter o `AGENTS.md` gerado pelo Next (documentação da versão instalada) e acrescentar `@AGENTS.md` no topo do nosso `CLAUDE.md`. (O Next 16.5 já não gera um `CLAUDE.md` próprio.)
+- [x] `git init --object-format=sha1`, se ainda não existir, e primeiro commit.
+- [x] shadcn/ui, Vitest, Zod e Zustand.
+- [x] Supabase CLI como dependência de desenvolvimento e `npx supabase init`.
+- [x] Scripts `typecheck`, `test` e `db:tipos`.
+- [x] `.env.example`; `.gitignore` cobrindo `.env*`, exceto o example; `.gitattributes` com quebra de linha LF.
+- [x] Workflow do GitHub Actions: lint, tipos, testes, build e `supabase test db` (passa a rodar quando o repositório existir).
+- [x] Página provisória com o selo "Projeto demonstrativo".
 
 **Pronto quando:** `npm run dev` abre a página provisória, `npx supabase start` sobe o banco local, e lint, tipos e testes passam.
 
@@ -182,7 +183,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 6 · Modo demonstração (M)
 
-- [ ] Login anônimo ligado no `supabase/config.toml`.
+- [ ] Login anônimo ligado no `supabase/config.jsonc`.
 - [ ] `criar_loja_teste` (cópia, pedidos de exemplo, limite) e `limpar_demo`, com testes.
 - [ ] Botão "Testar o painel", guia inicial com o QR da Mesa 1, mensagem de loja expirada e de demonstração cheia.
 - [ ] Rota `/api/cron/limpeza` (com `CRON_SECRET`, remoção das fotos) e `vercel.json` com o cron diário.
