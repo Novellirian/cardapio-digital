@@ -1,0 +1,108 @@
+"use client";
+
+// Carrinho guardado no próprio celular, um por mesa (CARR-01, CARR-02, DT-12).
+import { useSyncExternalStore } from "react";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import {
+  adicionarLinha,
+  alterarQuantidade,
+  descartarVencidos,
+  removerLinha,
+  type Carrinho,
+  type LinhaCarrinho,
+  type NovaLinha,
+  type ResultadoAdicao,
+} from "./carrinho";
+
+type EstadoCarrinho = {
+  /** Carrinhos por código da mesa. */
+  carrinhos: Record<string, Carrinho>;
+  adicionar: (codigo: string, mesaNome: string, linha: NovaLinha) => ResultadoAdicao["tipo"];
+  alterarQuantidade: (codigo: string, chave: string, quantidade: number) => void;
+  remover: (codigo: string, chave: string) => void;
+  esvaziar: (codigo: string) => void;
+  /** Desfaz uma remoção, devolvendo a linha à mesma posição. */
+  restaurar: (codigo: string, linha: LinhaCarrinho, posicao: number, mesaNome: string) => void;
+};
+
+const SEM_LINHAS: LinhaCarrinho[] = [];
+
+export const useCarrinho = create<EstadoCarrinho>()(
+  persist(
+    (set, get) => {
+      function gravar(codigo: string, linhas: LinhaCarrinho[], mesaNome?: string) {
+        set((estado) => {
+          const atual = estado.carrinhos[codigo];
+          const carrinhos = { ...estado.carrinhos };
+          if (linhas.length === 0) {
+            delete carrinhos[codigo];
+          } else {
+            carrinhos[codigo] = {
+              mesaNome: mesaNome ?? atual?.mesaNome ?? "",
+              linhas,
+              atualizadoEm: Date.now(),
+            };
+          }
+          return { carrinhos };
+        });
+      }
+
+      return {
+        carrinhos: {},
+        adicionar(codigo, mesaNome, linha) {
+          const resultado = adicionarLinha(get().carrinhos[codigo]?.linhas ?? SEM_LINHAS, linha);
+          if (resultado.tipo === "adicionada" || resultado.tipo === "somada") {
+            gravar(codigo, resultado.linhas, mesaNome);
+          }
+          return resultado.tipo;
+        },
+        alterarQuantidade(codigo, chave, quantidade) {
+          const linhas = get().carrinhos[codigo]?.linhas ?? SEM_LINHAS;
+          gravar(codigo, alterarQuantidade(linhas, chave, quantidade));
+        },
+        remover(codigo, chave) {
+          gravar(codigo, removerLinha(get().carrinhos[codigo]?.linhas ?? SEM_LINHAS, chave));
+        },
+        esvaziar(codigo) {
+          gravar(codigo, SEM_LINHAS);
+        },
+        restaurar(codigo, linha, posicao, mesaNome) {
+          const linhas = get().carrinhos[codigo]?.linhas ?? SEM_LINHAS;
+          if (linhas.some((l) => l.chave === linha.chave)) return;
+          gravar(codigo, linhas.toSpliced(posicao, 0, linha), mesaNome);
+        },
+      };
+    },
+    {
+      name: "brasa-carrinho",
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (estado) => ({ carrinhos: estado.carrinhos }),
+      // O carrinho só existe no navegador: a página carrega vazia e lê o aparelho depois (DT-12).
+      skipHydration: true,
+      merge: (guardado, atual) => {
+        const carrinhos = (guardado as Partial<EstadoCarrinho> | undefined)?.carrinhos ?? {};
+        return { ...atual, carrinhos: descartarVencidos(carrinhos, Date.now()) };
+      },
+    },
+  ),
+);
+
+/** Linhas do carrinho de uma mesa (referência estável quando vazio). */
+export function useLinhas(codigo: string): LinhaCarrinho[] {
+  return useCarrinho((estado) => estado.carrinhos[codigo]?.linhas ?? SEM_LINHAS);
+}
+
+function assinarHidratacao(aviso: () => void) {
+  return useCarrinho.persist.onFinishHydration(aviso);
+}
+
+/** Verdadeiro depois que o carrinho foi lido do aparelho. */
+export function useCarrinhoCarregado(): boolean {
+  return useSyncExternalStore(
+    assinarHidratacao,
+    () => useCarrinho.persist.hasHydrated(),
+    () => false,
+  );
+}
