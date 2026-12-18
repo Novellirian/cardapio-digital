@@ -67,6 +67,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Por quê:** o cliente anônimo não tem acesso a tabelas (DT-04), e o Realtime exigiria liberar esse acesso. Para o cliente, 10 segundos é imperceptível; para a equipe, o tempo real importa.
 - **Alternativas:** Broadcast privado do Realtime para o cliente (mais peças e regras de autorização).
 - **Consequências:** carga pequena e previsível; nenhuma conexão aberta por cliente.
+- **Atualização (2026-12-18):** a página é montada no servidor e um componente chama `router.refresh()` a cada 10 segundos com a aba visível, ao voltar para a aba e quando a internet volta (sem internet, não tenta). Não há biblioteca de busca no navegador. As ações (chamar, cancelar) usam `refresh()` dentro da Server Action, e a página volta atualizada na mesma resposta.
 
 ## DT-10 · Mesa identificada por código aleatório
 
@@ -87,6 +88,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Alternativas:** Context + `localStorage` manual (mais código para o mesmo resultado); carrinho no servidor (exigiria sessão para anônimos).
 - **Consequências:** cuidado com a hidratação (o carrinho só aparece depois de carregar no navegador).
 - **Atualização (2026-12-18):** um carrinho por mesa, guardado pelo código do QR (`CARR-01`), porque as funções públicas não expõem o id da loja e o pedido vai para a mesa do QR. O estado fica em `src/lib/carrinho-store.ts`, e as regras puras, testadas, em `src/lib/carrinho.ts`.
+- **Atualização (fase 3):** o carrinho guarda também a chave do envio em andamento (`PED-07`), apagada a cada mudança nas linhas. Um segundo estado, `src/lib/pedidos-store.ts`, guarda por mesa o número e o código secreto dos pedidos enviados deste celular (para mostrar "Enviado por você" e o botão de cancelar, `STAT-05`) e o último nome usado. Os pedidos guardados são esquecidos quando a conta fecha (`CONTA-06`) ou depois de 12 horas.
 
 ## DT-13 · Tailwind CSS v4 e shadcn/ui
 

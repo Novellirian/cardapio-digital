@@ -47,8 +47,9 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 
 - `src/app/`: páginas (App Router). Cache Components está ligado (padrão do Next 16.5).
 - `src/components/`: componentes do projeto; `src/components/ui/`: componentes do shadcn/ui.
-- `src/components/cardapio/`: telas do cliente (cabeçalho da loja, menu de categorias, cartão e janela do produto, barra e tela do carrinho, estados de aviso).
-- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `horario.ts` (textos de horário).
+- `src/components/cardapio/`: telas do cliente (cabeçalho da loja, menu de categorias, cartão e janela do produto, barra e tela do carrinho com o envio, "Pedidos da mesa" com a comanda de cada pedido, chamar garçom e pedir a conta, estados de aviso).
+- `src/app/mesa/[codigo]/acoes.ts`: Server Actions do cliente (enviar pedido, cancelar, chamar a equipe), que conferem o formato com Zod e chamam as funções do banco.
+- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `pedidos-store.ts` (pedidos enviados deste celular); `src/lib/pedidos/` (tipos, esquemas Zod, leitura e textos do pedido e dos chamados); `horario.ts` (textos de horário); `use-atualizar-sozinho.ts` (consulta a cada 10 segundos).
 - `public/fotos/modelo/`: fotos da loja modelo (o banco guarda `modelo/<arquivo>`, ver DT-21).
 - `supabase/`: configuração, migrations, dados iniciais em `seeds/` (`01_loja_modelo.sql` vai para produção; `02_somente_local.sql` nunca) e testes pgTAP em `tests/database/`.
 - `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.

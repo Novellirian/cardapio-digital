@@ -10,7 +10,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-18:** fase 0 concluída (projeto Next.js, Supabase local, testes e CI).
 - **2026-12-18:** fase 1 concluída (estrutura do banco, regras de acesso, cardápio público, fotos, dados da loja modelo e 84 testes pgTAP).
 - **2026-12-18:** fase 2 quase concluída (identidade visual, fotos, página inicial, cardápio da mesa e de consulta, produto com adicionais, carrinho e estados). Falta confirmar o Lighthouse ≥ 90 em `/mesa/[codigo]`: localmente deu entre 85 e 92.
-- **Próximo passo:** medir o Lighthouse de `/mesa/[codigo]` de novo (de preferência já publicado, na fase 7) e seguir para a fase 3, pedido e pedidos da mesa.
+- **2026-12-18:** fase 3 concluída (envio do pedido, "Pedidos da mesa", cancelamento, chamar o garçom e pedir a conta, com 67 testes pgTAP novos).
+- **Próximo passo:** fase 4, começando pela proposta de layout do painel para aprovação. O Lighthouse de `/mesa/[codigo]` continua para medir de novo (de preferência já publicado, na fase 7).
 
 ## Escopo da v1
 
@@ -155,10 +156,11 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 3 · Pedido, pedidos da mesa e chamados (M)
 
-- [ ] Funções `criar_pedido`, `cancelar_pedido_cliente`, `pedidos_da_mesa` e `chamar`, com teste pgTAP para cada recusa de `PED-03`.
-- [ ] Tela do carrinho e envio: nome opcional, observação, resumo, chave de envio (`PED-07`), mensagens de recusa.
-- [ ] "Pedidos da mesa": consulta a cada 10 segundos e ao voltar à aba, cancelamento, conta fechada.
-- [ ] "Chamar garçom" e "Pedir a conta" (forma de pagamento, troco opcional).
+- [x] Funções `criar_pedido`, `cancelar_pedido_cliente`, `pedidos_da_mesa` e `chamar`, com teste pgTAP para cada recusa de `PED-03`.
+- [x] Tela do carrinho e envio: nome opcional, observação, resumo, chave de envio (`PED-07`), mensagens de recusa.
+- [x] "Pedidos da mesa": consulta a cada 10 segundos e ao voltar à aba, cancelamento, conta fechada.
+- [x] "Chamar garçom" e "Pedir a conta" (forma de pagamento, troco opcional).
+- [x] Conferido no navegador (375 e 1280 px, teclado): toque duplo e queda de rede no envio geram um pedido só; esgotado, preço mudado e pausa mostram a mensagem certa; a mudança de status e o fechamento da conta aparecem sozinhos. Lighthouse no celular: "Pedidos da mesa" 92 a 93 e carrinho 92 a 93 (acessibilidade e boas práticas 100).
 
 **Pronto quando:** um pedido válido aparece em "Pedidos da mesa"; cada recusa mostra a mensagem certa; toque duplo gera um pedido só.
 
@@ -253,6 +255,8 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 | 2026-12-18 | Identidade visual feita direto, sem proposta prévia, a pedido do dono do projeto (DT-21). |
 | 2026-12-18 | Um carrinho por mesa, não por loja (`CARR-01`, DT-12). |
 | 2026-12-18 | Fotos da loja modelo como arquivos estáticos do site (DT-21). |
+| 2026-12-18 | "Pedidos da mesa" atualizada com `router.refresh()`, sem biblioteca de busca no navegador (DT-09). |
+| 2026-12-18 | O celular guarda o código secreto dos próprios pedidos e o último nome usado (DT-12). |
 
 ## Pendências
 

@@ -125,7 +125,7 @@ Na v1 existe só o papel "dono". Papéis de garçom e cozinha ficam para depois 
   | Em preparo | "Em preparo" |
   | Pronto | "Pronto! Já vai para a sua mesa" |
   | Entregue | "Entregue" |
-  | Cancelado | "Cancelado", com o motivo |
+  | Cancelado | "Cancelado", com o motivo; se foi o cliente: "Cancelado por quem fez o pedido" |
 
 - **STAT-08** No painel, pedido "Recebido" há mais de 5 minutos fica destacado.
 
