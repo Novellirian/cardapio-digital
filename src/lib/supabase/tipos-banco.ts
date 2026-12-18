@@ -388,6 +388,9 @@ isOneToOne: false
                            },
 "cardapio_principal":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"mesa_de_demonstracao":
+{ Args: Record<PropertyKey, never>; Returns: string
                            }
           }
           Enums: {

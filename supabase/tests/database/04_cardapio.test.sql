@@ -1,6 +1,6 @@
 -- Cardápio público (CARD-01 a CARD-10, MESA-04), chamado como cliente anônimo.
 begin;
-select plan(15);
+select plan(20);
 
 insert into public.lojas (id, nome, tipo, expira_em) values
   ('ffffffff-0000-4000-8000-000000000001', 'Loja cardápio', 'teste', now() + interval '1 day'),
@@ -71,7 +71,7 @@ select is(
 select is((select (r #>> '{situacao,aceita_pedidos}')::boolean from resposta), true, 'o cardápio traz a situação da loja');
 select is(
   (select array(select jsonb_object_keys(r -> 'loja') order by 1) from resposta),
-  array['capa_path', 'descricao', 'formas_pagamento', 'logo_path', 'nome', 'tipo'],
+  array['capa_path', 'descricao', 'formas_pagamento', 'horarios', 'logo_path', 'nome', 'tipo'],
   'a resposta não expõe campos de controle da loja'
 );
 
@@ -81,6 +81,39 @@ select is(public.cardapio_da_mesa('nao-existe') ->> 'erro', 'mesa_inativa', 'MES
 select is(public.cardapio_da_mesa(null) ->> 'erro', 'mesa_inativa', 'código vazio não abre o cardápio');
 select is(public.cardapio_da_mesa('codigo-vencido') ->> 'erro', 'loja_expirada', 'DEMO-05: loja de teste vencida não abre');
 select is(public.cardapio_principal() #>> '{loja,tipo}', 'modelo', 'CARD-10: o cardápio de consulta é o da loja que não é de teste');
+reset role;
+
+-- Horários no cardápio (CARD-01, HOR-08).
+select is(
+  (select jsonb_array_length(r #> '{loja,horarios}') from resposta),
+  7,
+  'HOR-08: o cardápio traz os horários da loja'
+);
+select is(
+  (select r #> '{loja,horarios,0}' from resposta),
+  '{"dia_semana": 0, "abre": "00:00", "fecha": "24:00"}'::jsonb,
+  'HOR-02: dia inteiro aparece como 00:00 a 24:00'
+);
+
+-- Mesa de demonstração da página inicial (DEMO-01).
+update public.mesas set ativa = false
+  where loja_id = '00000000-0000-4000-8000-000000000001' and nome = 'Mesa 1';
+set local role anon;
+create temporary table demonstracao on commit drop as select public.mesa_de_demonstracao() as codigo;
+reset role;
+select is(
+  (select codigo from demonstracao),
+  (select codigo from public.mesas where loja_id = '00000000-0000-4000-8000-000000000001' and nome = 'Mesa 2'),
+  'DEMO-01: a mesa de demonstração é a primeira mesa ativa da loja modelo'
+);
+select isnt(
+  (select codigo from demonstracao),
+  'codigo-ativo',
+  'DEMO-01: a mesa de demonstração nunca é de uma loja de teste'
+);
+update public.lojas set tipo = 'real' where id = '00000000-0000-4000-8000-000000000001';
+set local role anon;
+select is(public.mesa_de_demonstracao(), null, 'DEMO-12: sem loja modelo, não há mesa de demonstração');
 reset role;
 
 select * from finish();
