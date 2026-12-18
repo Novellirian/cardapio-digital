@@ -28,6 +28,9 @@ begin
     'modelo'
   );
 
+  -- Fotos da loja modelo: arquivos estáticos em public/fotos/modelo (DT-21).
+  update public.lojas set capa_path = 'modelo/capa.webp' where id = v_loja;
+
   -- Horário de demonstração: aberto 24 horas (HOR-08).
   insert into public.horarios (loja_id, dia_semana, abre, fecha)
   select v_loja, d, '00:00', '24:00' from generate_series(0, 6) as d;
@@ -114,6 +117,28 @@ begin
     (v_loja, v_sobremesas, 'Milkshake', 'Copo de 400 ml.', 2190, false, 2),
     (v_loja, v_sobremesas, 'Petit gâteau',
       'Bolinho de chocolate com recheio cremoso e sorvete de creme.', 2290, true, 3); -- esgotado de propósito (CARD-04)
+
+  -- Fotos dos produtos (DT-21). "Batata com cheddar e bacon" fica sem foto de propósito (CARD-03).
+  update public.produtos p set foto_path = 'modelo/' || f.arquivo
+  from (values
+    ('Clássico da Brasa', 'classico-da-brasa.webp'),
+    ('Fumaça Bacon', 'fumaca-bacon.webp'),
+    ('Duplo Smash', 'duplo-smash.webp'),
+    ('Brasa Picante', 'brasa-picante.webp'),
+    ('Frango Crocante', 'frango-crocante.webp'),
+    ('Vegetariano da Horta', 'vegetariano-da-horta.webp'),
+    ('Batata frita', 'batata-frita.webp'),
+    ('Batata rústica', 'batata-rustica.webp'),
+    ('Anéis de cebola', 'aneis-de-cebola.webp'),
+    ('Refrigerante lata', 'refrigerante.webp'),
+    ('Suco natural', 'suco-natural.webp'),
+    ('Água mineral', 'agua-mineral.webp'),
+    ('Limonada da casa', 'limonada-da-casa.webp'),
+    ('Brownie com sorvete', 'brownie-com-sorvete.webp'),
+    ('Milkshake', 'milkshake.webp'),
+    ('Petit gâteau', 'petit-gateau.webp')
+  ) as f(produto, arquivo)
+  where p.loja_id = v_loja and p.nome = f.produto;
 
   -- Grupos de cada produto
   insert into public.produto_grupos (loja_id, produto_id, grupo_id, ordem)
