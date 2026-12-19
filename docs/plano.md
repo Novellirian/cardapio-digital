@@ -13,7 +13,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-18:** fase 3 concluída (envio do pedido, "Pedidos da mesa", cancelamento, chamar o garçom e pedir a conta, com 67 testes pgTAP novos).
 - **2026-12-19:** fase 4 concluída (login, quadro de pedidos em tempo real, chamados, mesas com fechamento de conta, histórico e impressão, com 31 testes pgTAP novos).
 - **2026-12-19:** fase 5 concluída (cardápio, adicionais, cadastro de mesas com QR codes e configurações no painel, com 26 testes pgTAP novos).
-- **Próximo passo:** fase 6 (modo demonstração). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
+- **2026-12-19:** fase 6 concluída (loja de teste por visitante com pedidos de exemplo, guia inicial, loja vencida, demonstração cheia e limpeza diária, com 36 testes pgTAP novos).
+- **Próximo passo:** fase 7 (publicação). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
 
 ## Escopo da v1
 
@@ -192,11 +193,12 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 6 · Modo demonstração (M)
 
-- [ ] Login anônimo ligado no `supabase/config.jsonc`.
-- [ ] `criar_loja_teste` (cópia, pedidos de exemplo, limite) e `limpar_demo`, com testes.
-- [ ] Botão "Testar o painel", guia inicial com o QR da Mesa 1, mensagem de loja expirada e de demonstração cheia.
-- [ ] Rota `/api/cron/limpeza` (com `CRON_SECRET`, remoção das fotos) e `vercel.json` com o cron diário.
-- [ ] Selo e avisos de demonstração (`DEMO-02`, `DEMO-08`); páginas das lojas de teste fora dos buscadores.
+- [x] Login anônimo ligado no `supabase/config.jsonc`.
+- [x] `criar_loja_teste` (cópia, pedidos de exemplo, limite) e `limpar_demo`, com testes.
+- [x] Botão "Testar o painel", guia inicial com o QR da Mesa 1, mensagem de loja expirada e de demonstração cheia.
+- [x] Rota `/api/cron/limpeza` (com `CRON_SECRET`, remoção das fotos) e `vercel.json` com o cron diário.
+- [x] Selo e avisos de demonstração (`DEMO-02`, `DEMO-08`); páginas das lojas de teste fora dos buscadores.
+- [x] Conferido no navegador (1280 e 375 px, axe sem problemas): dois navegadores recebem lojas diferentes, e um não lê nada do outro nem pela API; o pedido feito pela Mesa 1 da loja de teste chega ao painel em menos de 1 segundo; com a expiração forçada, a limpeza apaga a loja, as fotos e o visitante, e "Criar outra" abre uma loja nova; com 200 lojas ativas aparece "A demonstração está cheia agora". Lighthouse no celular de `/`: 94 e 96.
 
 **Pronto quando:** dois navegadores recebem lojas diferentes e um não vê nada do outro; rodar a limpeza com a expiração forçada apaga a loja e as fotos.
 
@@ -262,6 +264,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 | 2026-12-18 | "Pedidos da mesa" atualizada com `router.refresh()`, sem biblioteca de busca no navegador (DT-09). |
 | 2026-12-18 | O celular guarda o código secreto dos próprios pedidos e o último nome usado (DT-12). |
 | 2026-12-19 | Painel no navegador, com a sessão do Supabase no aparelho e uma nova leitura a cada evento do Realtime (DT-22). Layout feito direto, sem proposta prévia. |
+| 2026-12-19 | Entrada na demonstração pelo navegador, pedidos de exemplo gravados pelo banco e visitante sem "Sair" (DT-24). Vitest no ambiente `node` (DT-15). |
 | 2026-12-19 | Cadastro pelo painel direto nas tabelas, com funções do banco só para o que precisa ser de uma vez; QR code desenhado no navegador com `uqr` (DT-23). |
 
 ## Pendências

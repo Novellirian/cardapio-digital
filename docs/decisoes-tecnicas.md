@@ -106,7 +106,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 
 - **Decisão:** Vitest para regras puras (preço da linha, grupos, texto de próxima abertura); pgTAP para acesso e funções do banco; Playwright + axe para um fluxo de ponta a ponta e acessibilidade. O GitHub Actions roda lint, tipos, testes, build e `supabase test db` com um Supabase temporário.
 - **Por quê:** os testes de isolamento comprovam o que o portfólio promete, e o CI de repositório público é gratuito e não precisa de chaves.
-- **Consequências:** cada regra coberta cita o código dela no nome do teste.
+- **Consequências:** cada regra coberta cita o código dela no nome do teste. O Vitest roda no ambiente `node` (2026-12-19): os testes são de funções puras, e o `jsdom` deixava cada arquivo cinco vezes mais lento e fazia a execução falhar de vez em quando ("Cannot read properties of undefined (reading 'config')"). Um teste de tela futuro pede o `jsdom` com o comentário `// @vitest-environment jsdom`.
 
 ## DT-16 · Chaves novas do Supabase
 
@@ -162,3 +162,11 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Alternativas:** Server Actions com a sessão em cookies (ver DT-22); gerar o QR por um serviço on-line (depende de terceiros e expõe o código da mesa); arrastar para ordenar (difícil no teclado e no celular).
 - **Consequências:** os erros do banco são traduzidos na tela (`src/lib/painel/cadastro.ts`): nome repetido (23505), item em uso (23503) e mesa com conta aberta. O cardápio do cliente lê o banco a cada visita, então as mudanças aparecem na hora (`PAIN-08`). Os testes das quatro funções e das exclusões estão em `supabase/tests/database/07_cadastro.test.sql`.
 
+## DT-24 · Entrada na demonstração pelo navegador, com pedidos de exemplo gravados pelo banco
+
+- **Decisão (2026-12-19):** "Testar o painel" leva a `/demonstracao/painel`, que no navegador faz o login anônimo (se ainda não houver sessão) e chama `criar_loja_teste()`. A função copia a loja modelo (`privado.copiar_loja`), abre o dia inteiro todos os dias (`HOR-08`) e grava os pedidos de exemplo direto nas tabelas (`privado.criar_pedidos_de_exemplo`), com preços e nomes do cardápio da cópia e linha do tempo coerente com o status. Um pedido de entrada por vez no navegador (a tela pode montar duas vezes e o visitante pode tocar de novo), para não criar dois visitantes. O visitante não tem "Sair" no painel, e sim "Início": sair apagaria o único acesso dele à loja.
+- **Loja vencida:** o painel mostra "Esta loja de teste expirou" com "Criar outra", que chama `criar_loja_teste(true)`. Se a limpeza já apagou o visitante, a sessão guardada é descartada e um novo login anônimo é feito. A loja vencida fica para a limpeza, que apaga também as fotos (`DEMO-09`).
+- **Limpeza:** `/api/cron/limpeza` confere `Authorization: Bearer <CRON_SECRET>` e usa a chave secreta (`src/lib/supabase/secreto.ts`, com `server-only`). Além das lojas vencidas, apaga os visitantes anônimos que entraram há mais de 24 horas e nunca criaram loja. O cron roda às 6h UTC (3h em Brasília), em `vercel.json`.
+- **Por quê:** o login anônimo e a sessão já vivem no navegador (DT-22); fazer a entrada lá evita cookies e Server Actions só para isso. Gravar os exemplos pelo banco mantém a cópia inteira numa transação, sem passar pelas regras do pedido do cliente (horário, chave de envio, total esperado).
+- **Alternativas:** criar os exemplos chamando `criar_pedido` (exigiria calcular o total antes e depois mudar o status de cada pedido); Server Action com a chave secreta (a chave sairia da rota de limpeza, contra a regra técnica 7).
+- **Consequências:** o limite de logins anônimos por IP do Supabase (30 por hora) vale para a demonstração; acima dele, a tela avisa "Muitas tentativas seguidas". O guia da loja de teste guarda no aparelho que foi fechado.

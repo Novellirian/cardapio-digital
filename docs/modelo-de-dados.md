@@ -254,8 +254,8 @@ O restante do cadastro do cardápio, das mesas e da loja usa as tabelas direto, 
 
 | Função | Quem executa | O que faz |
 |---|---|---|
-| `criar_loja_teste()` | usuário anônimo autenticado | Devolve a loja já existente do usuário ou cria uma cópia da loja modelo, respeitando o limite (`DEMO-03`, `DEMO-04`, `DEMO-06`, `DEMO-10`) |
-| `limpar_demo()` | só `service_role` | Apaga lojas de teste vencidas, usuários anônimos delas e dados da loja modelo com mais de 24 h; devolve os ids das lojas apagadas para a remoção das fotos (`DEMO-09`) |
+| `criar_loja_teste(p_criar_outra)` | usuário anônimo autenticado | Devolve a loja ainda válida do usuário ou cria uma cópia da loja modelo, com horário de dia inteiro e os pedidos de exemplo, respeitando o limite (`DEMO-03` a `DEMO-06`, `DEMO-10`, `HOR-08`). Recusas: `so_visitante`, `sem_demonstracao`, `loja_expirada` (sem `p_criar_outra`) e `demonstracao_cheia` |
+| `limpar_demo()` | só `service_role` | Apaga lojas de teste vencidas, os visitantes anônimos sem loja válida (os das lojas vencidas e os que entraram há mais de 24 h sem criar loja) e, na loja modelo, contas paradas e chamados com mais de 24 h; devolve os ids das lojas apagadas para a remoção das fotos (`DEMO-09`) |
 
 **Internas (schema `privado`, fora da API)**
 
@@ -264,7 +264,8 @@ O restante do cadastro do cardápio, das mesas e da loja usa as tabelas direto, 
 - Cardápio: `dados_publicos_loja(loja_id)` e `montar_cardapio(loja_id)`.
 - Status: `transicao_permitida(de, para)` (`STAT-01`).
 - Gatilhos: `validar_horario()` (`HOR-01`), `validar_desativacao_mesa()` (`MESA-05`), `definir_atualizado_em()`.
-- Outras: `gerar_codigo()`; `copiar_loja(origem, destino)` entra na fase 6.
+- Demonstração: `copiar_loja(origem, destino)` (cardápio, adicionais e mesas com códigos novos), `criar_pedido_de_exemplo(...)` e `criar_pedidos_de_exemplo(loja)` (`DEMO-06`).
+- Outras: `gerar_codigo()`.
 
 A execução padrão para `public` é revogada em tudo que não é público. O Postgres concede essa permissão a todos por padrão.
 
@@ -300,7 +301,7 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 9. Envio de foto para a pasta de outra loja é recusado.
 10. Transições de status fora de `STAT-01` são recusadas.
 
-As funções do cadastro, com as exclusões de `PAIN-10` e `MESA-05`, estão em `07_cadastro.test.sql`. Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`; o item 10, com as ações da equipe, em `06_painel.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
+As funções do cadastro, com as exclusões de `PAIN-10` e `MESA-05`, estão em `07_cadastro.test.sql`; a loja de teste, o isolamento entre visitantes, o limite e a limpeza, em `08_demonstracao.test.sql`. Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`; o item 10, com as ações da equipe, em `06_painel.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
 
 ## Retenção
 

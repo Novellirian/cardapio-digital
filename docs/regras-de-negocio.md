@@ -178,7 +178,7 @@ Na v1 existe só o papel "dono". Papéis de garçom e cozinha ficam para depois 
 - **DEMO-06** Os pedidos de exemplo são 4 pedidos claramente fictícios (clientes "Exemplo 1", "Exemplo 2"…), em status diferentes e em 2 mesas, mais um chamado de garçom aberto, para o painel não abrir vazio.
 - **DEMO-07** O painel da loja de teste começa com um guia: "Leia o QR code da Mesa 1 com o celular, faça um pedido e veja ele chegar aqui."
 - **DEMO-08** Ninguém atende os pedidos feitos na loja modelo. A página da mesa avisa: "Este é um cardápio de demonstração: ninguém vai preparar este pedido. Quer ver como a loja recebe? Teste o painel."
-- **DEMO-09** Uma limpeza automática roda uma vez por dia: apaga as lojas de teste vencidas (com fotos e acesso) e, na loja modelo, pedidos, contas e chamados com mais de 24 horas.
+- **DEMO-09** Uma limpeza automática roda uma vez por dia: apaga as lojas de teste vencidas (com fotos e acesso), os visitantes que entraram há mais de 24 horas sem criar loja e, na loja modelo, pedidos, contas e chamados com mais de 24 horas.
 - **DEMO-10** No máximo 200 lojas de teste ativas ao mesmo tempo. Acima disso: "A demonstração está cheia agora. Tente de novo mais tarde." O limite de pedidos está em `PED-11`.
 - **DEMO-11** As páginas das lojas de teste não aparecem em buscadores.
 - **DEMO-12** Numa instalação real (sem modo demonstração) não existem lojas de teste nem página de apresentação, e a página inicial leva ao cardápio.
