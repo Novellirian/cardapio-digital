@@ -11,7 +11,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-18:** fase 1 concluída (estrutura do banco, regras de acesso, cardápio público, fotos, dados da loja modelo e 84 testes pgTAP).
 - **2026-12-18:** fase 2 quase concluída (identidade visual, fotos, página inicial, cardápio da mesa e de consulta, produto com adicionais, carrinho e estados). Falta confirmar o Lighthouse ≥ 90 em `/mesa/[codigo]`: localmente deu entre 85 e 92.
 - **2026-12-18:** fase 3 concluída (envio do pedido, "Pedidos da mesa", cancelamento, chamar o garçom e pedir a conta, com 67 testes pgTAP novos).
-- **Próximo passo:** fase 4, começando pela proposta de layout do painel para aprovação. O Lighthouse de `/mesa/[codigo]` continua para medir de novo (de preferência já publicado, na fase 7).
+- **2026-12-19:** fase 4 concluída (login, quadro de pedidos em tempo real, chamados, mesas com fechamento de conta, histórico e impressão, com 31 testes pgTAP novos).
+- **Próximo passo:** fase 5 (cardápio, cadastro de mesas e configurações no painel). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
 
 ## Escopo da v1
 
@@ -166,13 +167,14 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 4 · Painel: pedidos, chamados e mesas (M)
 
-- [ ] **Proposta de layout do painel** e aprovação antes de implementar.
-- [ ] Login (`/entrar`) e proteção das rotas do painel.
-- [ ] Quadro de pedidos em tempo real, som com botão de ativação, anúncio para leitor de tela, aviso de reconexão.
-- [ ] Funções `atualizar_status_pedido`, `fechar_conta` e `atender_chamado`, com testes.
-- [ ] Detalhe do pedido, avançar status, cancelar com motivo, imprimir (80 mm e folha).
-- [ ] Tela "Mesas" com conta aberta e "Fechar conta".
-- [ ] Histórico com filtros.
+- [x] Layout do painel feito direto, sem proposta prévia, a pedido do dono do projeto.
+- [x] Login (`/entrar`) e proteção das rotas do painel (DT-22).
+- [x] Quadro de pedidos em tempo real, som com botão de ativação, anúncio para leitor de tela, aviso de reconexão.
+- [x] Funções `atualizar_status_pedido`, `fechar_conta` e `atender_chamado`, com testes.
+- [x] Detalhe do pedido, avançar status, cancelar com motivo, imprimir (80 mm e folha).
+- [x] Tela "Mesas" com conta aberta e "Fechar conta".
+- [x] Histórico com filtros.
+- [x] Conferido no navegador (1280 e 375 px, teclado, axe sem problemas): o pedido aparece no painel em menos de 1 segundo; a mudança de status chega ao celular em até 10 segundos; fechar a conta com pedido em andamento é bloqueado e mostra quais pedidos impedem; o cancelamento pelo cliente gera aviso no painel. Lighthouse no celular de `/entrar`: 83 a 92 (acessibilidade e boas práticas 100). As telas com login não foram medidas pelo Lighthouse: com a sessão aberta, a ferramenta não terminava a análise neste computador.
 
 **Pronto quando:** com o celular numa mesa e o painel no computador, o pedido aparece na hora; a mudança de status chega ao celular em até 10 segundos; fechar a conta com pedido em andamento é bloqueado.
 
@@ -257,8 +259,8 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 | 2026-12-18 | Fotos da loja modelo como arquivos estáticos do site (DT-21). |
 | 2026-12-18 | "Pedidos da mesa" atualizada com `router.refresh()`, sem biblioteca de busca no navegador (DT-09). |
 | 2026-12-18 | O celular guarda o código secreto dos próprios pedidos e o último nome usado (DT-12). |
+| 2026-12-19 | Painel no navegador, com a sessão do Supabase no aparelho e uma nova leitura a cada evento do Realtime (DT-22). Layout feito direto, sem proposta prévia. |
 
 ## Pendências
 
-- Layout do painel: proposta na fase 4.
 - Repositório no GitHub: antes da fase 7.

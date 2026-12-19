@@ -267,7 +267,7 @@ A execução padrão para `public` é revogada em tudo que não é público. O P
 
 ## Tempo real
 
-A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O Realtime respeita o RLS, e o painel assina filtrando por `loja_id`. O cliente não usa tempo real: consulta `pedidos_da_mesa` a cada 10 segundos ([DT-09](decisoes-tecnicas.md)).
+A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O Realtime respeita o RLS, e o painel assina filtrando por `loja_id`; cada evento faz o painel ler de novo os dados em andamento ([DT-22](decisoes-tecnicas.md)). O cliente não usa tempo real: consulta `pedidos_da_mesa` a cada 10 segundos ([DT-09](decisoes-tecnicas.md)).
 
 ## Fotos (Storage)
 

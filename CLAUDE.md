@@ -39,7 +39,7 @@ Manter esta lista atualizada.
 - `npm run db:tipos`: regenera os tipos TypeScript do banco em `src/lib/supabase/tipos-banco.ts` (rodar depois de cada migration)
 - `npx supabase issues`: verificador de segurança e desempenho do Supabase (rodar ao fim de mudanças no banco)
 
-Local: login da equipe `equipe@example.com` / `senha-local-123`; Mesa 1 em http://localhost:3000/mesa/mesa-1-local (ver `supabase/seeds/02_somente_local.sql`). Supabase Studio em http://127.0.0.1:54323.
+Local: login da equipe em http://localhost:3000/entrar com `equipe@example.com` / `senha-local-123`; Mesa 1 em http://localhost:3000/mesa/mesa-1-local (ver `supabase/seeds/02_somente_local.sql`). Supabase Studio em http://127.0.0.1:54323.
 
 Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase local é configurado em `supabase/config.jsonc`, e as chaves locais ficam em `.env.local` (fora do Git; modelo em `.env.example`).
 
@@ -48,8 +48,9 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 - `src/app/`: páginas (App Router). Cache Components está ligado (padrão do Next 16.5).
 - `src/components/`: componentes do projeto; `src/components/ui/`: componentes do shadcn/ui.
 - `src/components/cardapio/`: telas do cliente (cabeçalho da loja, menu de categorias, cartão e janela do produto, barra e tela do carrinho com o envio, "Pedidos da mesa" com a comanda de cada pedido, chamar garçom e pedir a conta, estados de aviso).
+- `src/components/painel/`: painel da equipe (DT-22). `provedor-painel.tsx` confere a sessão, assina o Realtime e oferece `usePainel()`; cabeçalho com som e aviso de conexão, quadro de pedidos, detalhe do pedido (linha do tempo, cancelar, imprimir), mesas com fechar conta, histórico e o formulário de login. Páginas em `src/app/painel/` e `src/app/entrar/`.
 - `src/app/mesa/[codigo]/acoes.ts`: Server Actions do cliente (enviar pedido, cancelar, chamar a equipe), que conferem o formato com Zod e chamam as funções do banco.
-- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `pedidos-store.ts` (pedidos enviados deste celular); `src/lib/pedidos/` (tipos, esquemas Zod, leitura e textos do pedido e dos chamados); `horario.ts` (textos de horário); `use-atualizar-sozinho.ts` (consulta a cada 10 segundos).
+- `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `pedidos-store.ts` (pedidos enviados deste celular); `src/lib/pedidos/` (tipos, esquemas Zod, leitura e textos do pedido e dos chamados); `horario.ts` (textos de horário); `use-atualizar-sozinho.ts` (consulta a cada 10 segundos); `src/lib/painel/` (tipos, consultas e ações pelo navegador, regras e textos do painel, impressão, som); `use-relogio.ts` (hora compartilhada para o "há X min"); `src/lib/supabase/navegador.ts` (cliente com a sessão da equipe).
 - `public/fotos/modelo/`: fotos da loja modelo (o banco guarda `modelo/<arquivo>`, ver DT-21).
 - `supabase/`: configuração, migrations, dados iniciais em `seeds/` (`01_loja_modelo.sql` vai para produção; `02_somente_local.sql` nunca) e testes pgTAP em `tests/database/`.
 - `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.
