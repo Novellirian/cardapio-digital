@@ -113,7 +113,7 @@ export function AvisoDemonstracao({ className = "mx-auto max-w-5xl px-5 sm:px-8"
       <p className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-fumaca">
         Este é um cardápio de demonstração: ninguém vai preparar este pedido. Quer ver como a loja
         recebe?{" "}
-        <Link href="/#painel" prefetch={false} className="font-semibold text-ambar underline underline-offset-4">
+        <Link href="/demonstracao/painel" prefetch={false} className="font-semibold text-ambar underline underline-offset-4">
           Teste o painel
         </Link>
         .

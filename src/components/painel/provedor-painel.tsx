@@ -21,7 +21,7 @@ import { clienteDoNavegador } from "@/lib/supabase/navegador";
 import type { Database } from "@/lib/supabase/tipos-banco";
 import { CabecalhoPainel } from "./cabecalho-painel";
 import { Avisos, type Aviso } from "./avisos";
-import { CabecalhoCarregando, PainelSemAcesso, PainelComFalha } from "./estados-painel";
+import { CabecalhoCarregando, LojaDeTesteVencida, PainelSemAcesso, PainelComFalha } from "./estados-painel";
 
 export type Conexao = "conectando" | "conectado" | "sem_conexao";
 
@@ -42,9 +42,15 @@ type ContextoPainel = {
   /** Aviso visível no rodapé (também lido pelo leitor de tela). */
   avisar: (texto: string, tipo?: Aviso["tipo"]) => void;
   sair: () => void;
+  /** Visitante da demonstração (login anônimo), numa loja de teste só dele. */
+  visitante: boolean;
   /** Depois de salvar nas configurações: nome e pausa aparecem no cabeçalho na hora. */
   atualizarLoja: (mudancas: Partial<Pick<LojaDoPainel, "nome" | "pedidos_pausados">>) => void;
 };
+
+function lojaVenceu(loja: LojaDoPainel): boolean {
+  return loja.expira_em !== null && new Date(loja.expira_em).getTime() <= Date.now();
+}
 
 const Contexto = createContext<ContextoPainel | null>(null);
 
@@ -75,7 +81,8 @@ type Sessao =
   | { estado: "verificando" }
   | { estado: "sem_acesso" }
   | { estado: "falha" }
-  | { estado: "pronto"; loja: LojaDoPainel };
+  | { estado: "expirada" }
+  | { estado: "pronto"; loja: LojaDoPainel; visitante: boolean };
 
 /**
  * Porta de entrada do painel (DT-22): confere a sessão da equipe no navegador, descobre a loja
@@ -98,9 +105,12 @@ export function ProvedorPainel({ children }: { children: ReactNode }) {
           router.replace("/entrar");
           return;
         }
+        const visitante = data.session.user.is_anonymous === true;
         const loja = await carregarLoja(cliente);
         if (!ativo) return;
-        setSessao(loja ? { estado: "pronto", loja } : { estado: "sem_acesso" });
+        // DEMO-05: loja de teste vencida, ou já apagada pela limpeza (o visitante fica sem loja).
+        if (loja ? lojaVenceu(loja) : visitante) setSessao({ estado: "expirada" });
+        else setSessao(loja ? { estado: "pronto", loja, visitante } : { estado: "sem_acesso" });
       })
       .catch(() => {
         if (ativo) setSessao({ estado: "falha" });
@@ -124,6 +134,16 @@ export function ProvedorPainel({ children }: { children: ReactNode }) {
 
   if (sessao.estado === "verificando") return <Moldura cabecalho={<CabecalhoCarregando />}>{children}</Moldura>;
   if (sessao.estado === "sem_acesso") return <PainelSemAcesso onSair={sair} />;
+  if (sessao.estado === "expirada") {
+    return (
+      <LojaDeTesteVencida
+        onCriada={() => {
+          setSessao({ estado: "verificando" });
+          setTentativa((t) => t + 1);
+        }}
+      />
+    );
+  }
   if (sessao.estado === "falha") {
     return (
       <PainelComFalha
@@ -137,6 +157,7 @@ export function ProvedorPainel({ children }: { children: ReactNode }) {
   return (
     <PainelAtivo
       loja={sessao.loja}
+      visitante={sessao.visitante}
       sair={sair}
       atualizarLoja={(mudancas) =>
         setSessao((atual) => (atual.estado === "pronto" ? { ...atual, loja: { ...atual.loja, ...mudancas } } : atual))
@@ -151,11 +172,13 @@ const VAZIO: DadosAtivos = { pedidos: [], chamados: [], mesas: [] };
 
 function PainelAtivo({
   loja,
+  visitante,
   sair,
   atualizarLoja,
   children,
 }: {
   loja: LojaDoPainel;
+  visitante: boolean;
   sair: () => void;
   atualizarLoja: ContextoPainel["atualizarLoja"];
   children: ReactNode;
@@ -310,6 +333,7 @@ function PainelAtivo({
     anunciar,
     avisar,
     sair,
+    visitante,
     atualizarLoja,
   };
 

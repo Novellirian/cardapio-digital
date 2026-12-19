@@ -1,5 +1,11 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
 import { TelaDeAviso } from "@/components/cardapio/estados";
 import { Button } from "@/components/ui/button";
+import { entrarNaDemonstracao, MENSAGEM_DA_FALHA } from "@/lib/demonstracao/entrar";
+import { clienteDoNavegador } from "@/lib/supabase/navegador";
 
 /** Cabeçalho enquanto a sessão é conferida: a marca, sem navegação. */
 export function CabecalhoCarregando() {
@@ -62,6 +68,42 @@ export function PainelComFalha({ onTentarDeNovo }: { onTentarDeNovo: () => void 
       }
     >
       <p>Confira a internet e tente de novo.</p>
+    </TelaDeAviso>
+  );
+}
+
+/** Loja de teste vencida (DEMO-05): "Criar outra" troca por uma loja nova, ali mesmo. */
+export function LojaDeTesteVencida({ onCriada }: { onCriada: () => void }) {
+  const [criando, setCriando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  async function criarOutra() {
+    if (criando) return;
+    setCriando(true);
+    const resultado = await entrarNaDemonstracao(clienteDoNavegador(), true);
+    setCriando(false);
+    if (resultado.ok) onCriada();
+    else setErro(MENSAGEM_DA_FALHA[resultado.erro].texto);
+  }
+
+  return (
+    <TelaDeAviso
+      titulo="Esta loja de teste expirou"
+      acao={
+        <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <Button size="lg" onClick={criarOutra} aria-disabled={criando}>
+            {criando ? "Criando…" : "Criar outra"}
+          </Button>
+          <Button asChild size="lg" variant="ghost">
+            <Link href="/">Voltar ao início</Link>
+          </Button>
+        </div>
+      }
+    >
+      <p>As lojas de teste ficam disponíveis por 24 horas. A nova começa de novo, com os pedidos de exemplo.</p>
+      <p role="alert" className="mt-3 font-medium text-destructive empty:hidden">
+        {erro}
+      </p>
     </TelaDeAviso>
   );
 }

@@ -39,15 +39,20 @@ export function MesaInativa() {
   );
 }
 
-/** Loja de teste vencida (DEMO-05). O botão "Criar outra" chega com o modo demonstração (fase 6). */
+/** Loja de teste vencida, vista pelo QR de uma mesa dela (DEMO-05). */
 export function LojaExpirada() {
   return (
     <TelaDeAviso
       titulo="Esta loja de teste expirou"
       acao={
-        <Button asChild size="lg">
-          <Link href="/">Voltar ao início</Link>
-        </Button>
+        <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <Button asChild size="lg">
+            <Link href="/demonstracao/painel">Criar outra</Link>
+          </Button>
+          <Button asChild size="lg" variant="ghost">
+            <Link href="/">Voltar ao início</Link>
+          </Button>
+        </div>
       }
     >
       <p>As lojas de teste ficam disponíveis por 24 horas.</p>

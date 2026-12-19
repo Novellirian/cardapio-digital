@@ -8,6 +8,8 @@ export type LojaDoPainel = {
   tipo: TipoLoja;
   fuso_horario: string;
   pedidos_pausados: boolean;
+  /** Só nas lojas de teste da demonstração (DEMO-05). */
+  expira_em: string | null;
 };
 
 export type ItemDoPainel = {

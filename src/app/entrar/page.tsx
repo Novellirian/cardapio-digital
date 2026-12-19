@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { FormEntrar } from "@/components/painel/form-entrar";
 import { SeloDemonstrativo } from "@/components/selo-demonstrativo";
+import { modoDemo } from "@/lib/ambiente";
 
 export const metadata: Metadata = {
   title: "Entrar no painel",
@@ -38,6 +39,15 @@ export default function Entrar() {
         </h1>
         <p className="mt-3 text-pretty text-fumaca">Entre com o e-mail e a senha da equipe para receber os pedidos.</p>
         <FormEntrar />
+        {modoDemo ? (
+          <p className="mt-8 border-t border-border pt-5 text-sm text-fumaca">
+            Está só conhecendo o projeto?{" "}
+            <Link href="/demonstracao/painel" prefetch={false} className="font-semibold text-ambar underline underline-offset-4">
+              Teste o painel sem cadastro
+            </Link>
+            .
+          </p>
+        ) : null}
       </div>
     </main>
   );

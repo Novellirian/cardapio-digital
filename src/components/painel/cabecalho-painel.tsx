@@ -3,17 +3,21 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, BellOff, LogOut, PauseCircle, WifiOff } from "lucide-react";
+import { Bell, BellOff, FlaskConical, House, LogOut, PauseCircle, WifiOff } from "lucide-react";
 import { SeloDemonstrativo } from "@/components/selo-demonstrativo";
 import { Button } from "@/components/ui/button";
+import { modoDemo } from "@/lib/ambiente";
+import { textoDaValidade } from "@/lib/demonstracao/textos";
 import type { DadosAtivos } from "@/lib/painel/tipos";
+import { useRelogio } from "@/lib/use-relogio";
 import { cn } from "@/lib/utils";
 import { usePainel } from "./provedor-painel";
 
 /** Barra do painel: navegação, som, conexão e saída (PAIN-02, PAIN-03). */
 export function CabecalhoPainel({ dados }: { dados: DadosAtivos }) {
-  const { loja, conexao, somAtivo, alternarSom, sair } = usePainel();
+  const { loja, conexao, somAtivo, alternarSom, sair, visitante } = usePainel();
   const caminho = usePathname();
+  const agora = useRelogio();
   const recebidos = dados.pedidos.filter((p) => p.status === "recebido").length;
   const chamados = dados.chamados.length;
 
@@ -99,10 +103,20 @@ export function CabecalhoPainel({ dados }: { dados: DadosAtivos }) {
               {somAtivo ? <Bell aria-hidden className="text-ambar" /> : <BellOff aria-hidden className="text-fumaca" />}
               <span className="sr-only">Som de novos pedidos</span>
             </Button>
-            <Button variant="ghost" onClick={sair} className="px-3 sm:px-4">
-              <LogOut aria-hidden />
-              <span className="max-sm:sr-only">Sair</span>
-            </Button>
+            {visitante ? (
+              // Sair apagaria o acesso do visitante à loja de teste: ela continua guardada neste navegador.
+              <Button asChild variant="ghost" className="px-3 sm:px-4">
+                <Link href="/" title="Sua loja de teste continua guardada neste navegador">
+                  <House aria-hidden />
+                  <span className="max-sm:sr-only">Início</span>
+                </Link>
+              </Button>
+            ) : (
+              <Button variant="ghost" onClick={sair} className="px-3 sm:px-4">
+                <LogOut aria-hidden />
+                <span className="max-sm:sr-only">Sair</span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -115,6 +129,20 @@ export function CabecalhoPainel({ dados }: { dados: DadosAtivos }) {
       </header>
 
       <aside aria-label="Avisos do painel" className="mx-auto max-w-[100rem] space-y-2 px-4 pt-4 empty:hidden sm:px-6 lg:px-8">
+        {loja.tipo === "teste" && loja.expira_em ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-fumaca">
+            <SeloDemonstrativo className="lg:hidden" />
+            <span className="inline-flex items-center gap-2">
+              <FlaskConical aria-hidden className="size-4 shrink-0 text-ambar" />
+              <span>
+                <strong className="font-semibold text-creme">Loja de teste só sua</strong>, disponível até{" "}
+                {textoDaValidade(loja.expira_em, new Date(agora || Date.parse(loja.expira_em)), loja.fuso_horario)}.
+              </span>
+            </span>
+          </div>
+        ) : modoDemo ? (
+          <SeloDemonstrativo className="lg:hidden" />
+        ) : null}
         {somAtivo ? null : (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-ambar/30 bg-[#241b10] px-4 py-2.5">
             <p className="flex items-center gap-2 text-sm text-creme">

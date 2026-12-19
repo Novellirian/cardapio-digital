@@ -74,12 +74,15 @@ export default function Inicio() {
                   <ArrowRight aria-hidden />
                 </a>
               </Button>
-              <Button id="painel" size="lg" variant="outline" disabled aria-describedby="painel-em-breve">
-                Testar o painel da loja
+              <Button asChild id="painel" size="lg" variant="outline">
+                <Link href="/demonstracao/painel" prefetch={false} aria-describedby="painel-explicacao">
+                  Testar o painel da loja
+                </Link>
               </Button>
             </div>
-            <p id="painel-em-breve" className="mt-3 text-sm text-fumaca">
-              O painel da loja, onde a equipe recebe os pedidos, chega nas próximas etapas.
+            <p id="painel-explicacao" className="entrada mt-3 max-w-xl text-sm text-pretty text-fumaca [animation-delay:220ms]">
+              Sem cadastro: você recebe uma cópia da loja só sua, por 24 horas, para ver os pedidos chegando e mexer no
+              cardápio, nas mesas e nos horários.
             </p>
           </div>
 

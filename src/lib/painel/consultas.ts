@@ -80,7 +80,7 @@ function paraPedido(linha: LinhaPedido): PedidoDoPainel {
 export async function carregarLoja(cliente: Cliente): Promise<LojaDoPainel | null> {
   const { data, error } = await cliente
     .from("membros_loja")
-    .select("lojas ( id, nome, tipo, fuso_horario, pedidos_pausados )")
+    .select("lojas ( id, nome, tipo, fuso_horario, pedidos_pausados, expira_em )")
     .limit(1)
     .maybeSingle();
   if (error) throw error;
