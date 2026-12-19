@@ -12,7 +12,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-18:** fase 2 quase concluída (identidade visual, fotos, página inicial, cardápio da mesa e de consulta, produto com adicionais, carrinho e estados). Falta confirmar o Lighthouse ≥ 90 em `/mesa/[codigo]`: localmente deu entre 85 e 92.
 - **2026-12-18:** fase 3 concluída (envio do pedido, "Pedidos da mesa", cancelamento, chamar o garçom e pedir a conta, com 67 testes pgTAP novos).
 - **2026-12-19:** fase 4 concluída (login, quadro de pedidos em tempo real, chamados, mesas com fechamento de conta, histórico e impressão, com 31 testes pgTAP novos).
-- **Próximo passo:** fase 5 (cardápio, cadastro de mesas e configurações no painel). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
+- **2026-12-19:** fase 5 concluída (cardápio, adicionais, cadastro de mesas com QR codes e configurações no painel, com 26 testes pgTAP novos).
+- **Próximo passo:** fase 6 (modo demonstração). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
 
 ## Escopo da v1
 
@@ -180,11 +181,12 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 5 · Painel: cardápio, mesas e configurações (G)
 
-- [ ] Categorias: criar, renomear, ocultar, ordenar, excluir (`PAIN-09`, `PAIN-10`).
-- [ ] Produtos: criar, editar, foto reduzida no navegador (`PAIN-11`), grupos vinculados, esgotado e ocultar rápidos na lista.
-- [ ] Grupos e opções: criar, editar, mínimo e máximo, esgotado.
-- [ ] Mesas: cadastro, ativar e desativar, gerar novo QR, folha de QR codes para imprimir.
-- [ ] Configurações: nome, descrição, editor de horários, formas de pagamento, pausar pedidos.
+- [x] Categorias: criar, renomear, ocultar, ordenar, excluir (`PAIN-09`, `PAIN-10`).
+- [x] Produtos: criar, editar, foto reduzida no navegador (`PAIN-11`), grupos vinculados, esgotado e ocultar rápidos na lista.
+- [x] Grupos e opções: criar, editar, mínimo e máximo, esgotado.
+- [x] Mesas: cadastro, ativar e desativar, gerar novo QR, folha de QR codes para imprimir.
+- [x] Configurações: nome, descrição, editor de horários, formas de pagamento, pausar pedidos.
+- [x] Conferido no navegador (1280 e 375 px, teclado, axe sem problemas): mudar o preço muda o cardápio do cliente; o produto esgotado não pode ser aberto nem comprado; depois de gerar um novo QR, o antigo mostra "Este QR code não está mais ativo"; desativar mesa com conta aberta e excluir mesa com histórico são recusados com explicação; a pausa aparece no cabeçalho e no cardápio do cliente. As telas com login continuam sem Lighthouse (ver fase 4).
 
 **Pronto quando:** mudar um preço muda o cardápio do cliente; marcar como esgotado bloqueia a compra; o QR antigo de uma mesa para de funcionar depois de gerar um novo.
 
@@ -260,6 +262,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 | 2026-12-18 | "Pedidos da mesa" atualizada com `router.refresh()`, sem biblioteca de busca no navegador (DT-09). |
 | 2026-12-18 | O celular guarda o código secreto dos próprios pedidos e o último nome usado (DT-12). |
 | 2026-12-19 | Painel no navegador, com a sessão do Supabase no aparelho e uma nova leitura a cada evento do Realtime (DT-22). Layout feito direto, sem proposta prévia. |
+| 2026-12-19 | Cadastro pelo painel direto nas tabelas, com funções do banco só para o que precisa ser de uma vez; QR code desenhado no navegador com `uqr` (DT-23). |
 
 ## Pendências
 
