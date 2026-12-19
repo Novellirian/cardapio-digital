@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { CartaoDoQuadro } from "./cartao-do-quadro";
 import { DetalhePedido } from "./detalhe-pedido";
 import { QuadroCarregando } from "./estados-painel";
+import { GuiaDaLojaDeTeste } from "@/components/demonstracao/guia";
 import { FaixaChamados } from "./faixa-chamados";
 import { usePainel, usePainelAberto } from "./provedor-painel";
 import { useMudarStatus } from "./use-mudar-status";
@@ -22,7 +23,7 @@ export function QuadroPedidos() {
 }
 
 function Quadro() {
-  const { dados, falhou, recarregar } = usePainel();
+  const { dados, falhou, recarregar, loja } = usePainel();
   const agora = useRelogio();
   const { mudar, pendente } = useMudarStatus();
   const [aba, setAba] = useState<StatusAtivo>("recebido");
@@ -57,6 +58,7 @@ function Quadro() {
   return (
     <>
       <h1 className="sr-only">Pedidos</h1>
+      {loja.tipo === "teste" ? <GuiaDaLojaDeTeste /> : null}
       <FaixaChamados chamados={dados.chamados} agora={agora} />
 
       <div role="group" aria-label="Coluna exibida" className="mb-4 grid grid-cols-3 gap-1 rounded-2xl bg-carvao-2 p-1 md:hidden">

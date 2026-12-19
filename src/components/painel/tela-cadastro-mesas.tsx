@@ -9,9 +9,10 @@ import { carregarMesas, reordenar, tentar, type MesaDoCadastro } from "@/lib/pai
 import { htmlDaFolhaDeQr } from "@/lib/painel/folha-qr";
 import { imprimir } from "@/lib/painel/impressao";
 import { mover } from "@/lib/painel/ordem";
-import { desenhoDoQr, linkDaMesa } from "@/lib/painel/qr";
+import { linkDaMesa } from "@/lib/painel/qr";
 import { cn } from "@/lib/utils";
 import { BotoesDeOrdem, Chave, ConfirmarExclusao, estiloDoCampo, FalhaNoCadastro, ListaCarregando, TituloDaTela } from "./campos";
+import { DesenhoDoQr } from "./desenho-qr";
 import { usePainel, usePainelAberto } from "./provedor-painel";
 import { Renomear } from "./tela-cardapio";
 import { useLeitura } from "./use-leitura";
@@ -157,21 +158,6 @@ function NovaMesa({ quantidade, recarregar }: { quantidade: number; recarregar: 
   );
 }
 
-/** Miniatura do QR na tela; o da folha impressa sai maior. */
-function MiniaturaDoQr({ link }: { link: string }) {
-  const { tamanho, caminho } = desenhoDoQr(link);
-  return (
-    <svg
-      viewBox={`0 0 ${tamanho} ${tamanho}`}
-      shapeRendering="crispEdges"
-      aria-hidden
-      className="size-24 shrink-0 rounded-xl bg-white p-1 sm:size-28"
-    >
-      <path d={caminho} fill="#000" />
-    </svg>
-  );
-}
-
 function CartaoDaMesa({
   mesa,
   mesas,
@@ -211,7 +197,7 @@ function CartaoDaMesa({
       )}
     >
       <div className={cn(!mesa.ativa && "opacity-40")}>
-        <MiniaturaDoQr link={link} />
+        <DesenhoDoQr link={link} className="size-24 sm:size-28" />
       </div>
       <div className="min-w-0 flex-1 basis-48">
         {renomeando ? (
