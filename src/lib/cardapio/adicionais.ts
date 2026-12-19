@@ -22,7 +22,7 @@ export function ehEscolhaUnica(grupo: Grupo): boolean {
 }
 
 /** Texto curto da regra do grupo, exibido ao lado do nome (CARD-06). */
-export function textoDaRegra(grupo: Grupo): string {
+export function textoDaRegra(grupo: Pick<Grupo, "minimo" | "maximo">): string {
   const { minimo, maximo } = grupo;
   if (maximo === 1) return "Escolha 1";
   if (minimo === 0) return `Escolha até ${maximo}`;

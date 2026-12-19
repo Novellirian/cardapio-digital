@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, BellOff, LogOut, PauseCircle, WifiOff } from "lucide-react";
@@ -25,7 +26,17 @@ export function CabecalhoPainel({ dados }: { dados: DadosAtivos }) {
       rotulo: chamados === 1 ? "1 chamado" : `${chamados} chamados`,
     },
     { href: "/painel/historico", nome: "Histórico", contagem: 0, rotulo: "" },
+    { href: "/painel/cardapio", nome: "Cardápio", contagem: 0, rotulo: "" },
+    { href: "/painel/configuracoes", nome: "Configurações", contagem: 0, rotulo: "" },
   ] as const;
+
+  // No celular a navegação rola de lado: mantém a seção atual à vista.
+  const navegacao = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    navegacao.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+  }, [caminho]);
 
   return (
     <>
@@ -40,12 +51,15 @@ export function CabecalhoPainel({ dados }: { dados: DadosAtivos }) {
             </span>
           </Link>
 
-          <nav aria-label="Seções do painel" className="order-last -mx-1 w-full md:order-none md:mx-0 md:w-auto">
-            <ul className="grid grid-cols-3 gap-1 rounded-full bg-carvao-2 p-1 md:flex">
+          <nav aria-label="Seções do painel" className="order-last -mx-1 w-full xl:order-none xl:mx-0 xl:w-auto">
+            <ul
+              ref={navegacao}
+              className="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-full bg-carvao-2 p-1 [&::-webkit-scrollbar]:hidden"
+            >
               {itens.map((item) => {
                 const atual = item.href === "/painel" ? caminho === "/painel" : caminho.startsWith(item.href);
                 return (
-                  <li key={item.href}>
+                  <li key={item.href} className="shrink-0 max-xl:flex-1">
                     <Link
                       href={item.href}
                       aria-current={atual ? "page" : undefined}

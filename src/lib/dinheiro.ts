@@ -10,3 +10,8 @@ export function formatarPreco(centavos: number): string {
   }
   return formatoReal.format(centavos / 100);
 }
+
+/** Valor em centavos para preencher um campo de preço: 4290 → "42,90". */
+export function precoParaCampo(centavos: number): string {
+  return (centavos / 100).toFixed(2).replace(".", ",");
+}

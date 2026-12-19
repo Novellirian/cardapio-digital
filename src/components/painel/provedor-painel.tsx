@@ -42,6 +42,8 @@ type ContextoPainel = {
   /** Aviso visível no rodapé (também lido pelo leitor de tela). */
   avisar: (texto: string, tipo?: Aviso["tipo"]) => void;
   sair: () => void;
+  /** Depois de salvar nas configurações: nome e pausa aparecem no cabeçalho na hora. */
+  atualizarLoja: (mudancas: Partial<Pick<LojaDoPainel, "nome" | "pedidos_pausados">>) => void;
 };
 
 const Contexto = createContext<ContextoPainel | null>(null);
@@ -62,7 +64,7 @@ function Moldura({ cabecalho, children }: { cabecalho: ReactNode; children: Reac
   return (
     <>
       {cabecalho}
-      <main id="conteudo" className="mx-auto w-full max-w-[100rem] px-4 pt-5 pb-28 sm:px-6 lg:px-8">
+      <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-[100rem] px-4 pt-5 pb-28 outline-none sm:px-6 lg:px-8">
         {children}
       </main>
     </>
@@ -133,7 +135,13 @@ export function ProvedorPainel({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <PainelAtivo loja={sessao.loja} sair={sair}>
+    <PainelAtivo
+      loja={sessao.loja}
+      sair={sair}
+      atualizarLoja={(mudancas) =>
+        setSessao((atual) => (atual.estado === "pronto" ? { ...atual, loja: { ...atual.loja, ...mudancas } } : atual))
+      }
+    >
       {children}
     </PainelAtivo>
   );
@@ -141,7 +149,17 @@ export function ProvedorPainel({ children }: { children: ReactNode }) {
 
 const VAZIO: DadosAtivos = { pedidos: [], chamados: [], mesas: [] };
 
-function PainelAtivo({ loja, sair, children }: { loja: LojaDoPainel; sair: () => void; children: ReactNode }) {
+function PainelAtivo({
+  loja,
+  sair,
+  atualizarLoja,
+  children,
+}: {
+  loja: LojaDoPainel;
+  sair: () => void;
+  atualizarLoja: ContextoPainel["atualizarLoja"];
+  children: ReactNode;
+}) {
   const [cliente] = useState(clienteDoNavegador);
   const [dados, setDados] = useState<DadosAtivos | null>(null);
   const [falhou, setFalhou] = useState(false);
@@ -292,6 +310,7 @@ function PainelAtivo({ loja, sair, children }: { loja: LojaDoPainel; sair: () =>
     anunciar,
     avisar,
     sair,
+    atualizarLoja,
   };
 
   return (
