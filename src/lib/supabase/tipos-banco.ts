@@ -401,6 +401,9 @@ isOneToOne: false
 "chamar":
 { Args: { "p_codigo_mesa": string,"p_forma_pagamento"?: Database["public"]['Enums']["forma_pagamento"],"p_tipo": Database["public"]['Enums']["tipo_chamado"],"p_troco_para_centavos"?: number }; Returns: Json
                            },
+"criar_loja_teste":
+{ Args: { "p_criar_outra"?: boolean }; Returns: Json
+                           },
 "criar_pedido":
 { Args: { "p_chave": string,"p_codigo_mesa": string,"p_itens": Json,"p_nome"?: string,"p_observacao"?: string,"p_total_esperado": number }; Returns: Json
                            },
@@ -415,6 +418,9 @@ isOneToOne: false
                            },
 "gerar_novo_codigo_mesa":
 { Args: { "p_mesa_id": string }; Returns: Json
+                           },
+"limpar_demo":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "mesa_de_demonstracao":
 { Args: Record<PropertyKey, never>; Returns: string
