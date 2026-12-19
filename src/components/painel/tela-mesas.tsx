@@ -2,7 +2,8 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { AlertDialog } from "radix-ui";
-import { Clock3 } from "lucide-react";
+import Link from "next/link";
+import { Clock3, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatarPreco } from "@/lib/dinheiro";
 import { fecharConta } from "@/lib/painel/consultas";
@@ -63,11 +64,17 @@ function Mesas() {
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h1 className="titulo-letreiro text-5xl text-creme">Mesas</h1>
-        <p className="text-fumaca">
+        <p className="mr-auto text-fumaca">
           {ocupadas === 1 ? "1 ocupada" : `${ocupadas} ocupadas`} · {contar("livre")}{" "}
           {contar("livre") === 1 ? "livre" : "livres"}
           {contar("conta") > 0 ? ` · ${contar("conta")} ${contar("conta") === 1 ? "pediu" : "pediram"} a conta` : ""}
         </p>
+        <Button asChild variant="outline">
+          <Link href="/painel/mesas/cadastro">
+            <QrCode aria-hidden />
+            Cadastro e QR codes
+          </Link>
+        </Button>
       </div>
 
       <FaixaChamados chamados={chamadosSemMesa} agora={agora} />

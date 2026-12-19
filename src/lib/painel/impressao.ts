@@ -6,7 +6,7 @@ import type { LojaDoPainel, PedidoDoPainel } from "./tipos";
 
 export type FormatoDeImpressao = "cupom" | "folha";
 
-function escapar(texto: string): string {
+export function escapar(texto: string): string {
   return texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
