@@ -404,14 +404,26 @@ isOneToOne: false
 "criar_pedido":
 { Args: { "p_chave": string,"p_codigo_mesa": string,"p_itens": Json,"p_nome"?: string,"p_observacao"?: string,"p_total_esperado": number }; Returns: Json
                            },
+"definir_grupos_do_produto":
+{ Args: { "p_grupos": (string)[],"p_produto_id": string }; Returns: boolean
+                           },
+"definir_horarios":
+{ Args: { "p_horarios": Json,"p_loja_id": string }; Returns: Json
+                           },
 "fechar_conta":
 { Args: { "p_comanda_id": string }; Returns: Json
+                           },
+"gerar_novo_codigo_mesa":
+{ Args: { "p_mesa_id": string }; Returns: Json
                            },
 "mesa_de_demonstracao":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "pedidos_da_mesa":
 { Args: { "p_codigo": string }; Returns: Json
+                           },
+"reordenar":
+{ Args: { "p_ids": (string)[],"p_tabela": string }; Returns: number
                            }
           }
           Enums: {

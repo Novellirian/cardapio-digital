@@ -238,14 +238,17 @@ Todas `security definer`, com `set search_path = ''`. Erros esperados de negóci
 
 **Equipe (authenticated, conferem pertencimento)**
 
-| Função | Regras |
-|---|---|
+| Função | O que faz | Regras |
+|---|---|---|
 | `atualizar_status_pedido(pedido_id, status_atual, novo_status, motivo)` | Muda o status e grava o evento com quem mudou. Recusas: `pedido_nao_encontrado` (inclusive de outra loja), `ja_atualizado` (o status mudou desde que a tela carregou; devolve o de agora), `transicao_invalida`, `motivo_obrigatorio` (cancelar exige 1 a 140 caracteres) | `STAT-01` a `STAT-04`, `STAT-06` |
 | `fechar_conta(comanda_id)` | Trava a conta; recusa `pedidos_em_andamento` (com os `numeros`) e `ja_fechada`; fecha, encerra os chamados abertos da mesa e devolve o total | `CONTA-05` a `CONTA-07` |
 | `atender_chamado(chamado_id)` | Marca como atendido; atender de novo não dá erro | `CHAM-05` |
-| `gerar_novo_codigo_mesa(mesa_id)` | `MESA-03` |
+| `gerar_novo_codigo_mesa(mesa_id)` | Troca o código por outro aleatório; o QR antigo para na hora | `MESA-03` |
+| `reordenar(tabela, ids)` | Grava a ordem de uma lista inteira (`categorias`, `produtos`, `opcoes_adicionais` ou `mesas`) num comando só. Roda com as permissões de quem chama (*security invoker*): o RLS limita às linhas da loja | `PAIN-09` |
+| `definir_grupos_do_produto(produto_id, grupos)` | Troca os grupos de adicionais do produto, na ordem recebida (*security invoker*) | `CARD-05` |
+| `definir_horarios(loja_id, horarios)` | Troca todos os intervalos da loja de uma vez; recusa `horario_sobreposto` e `horario_invalido` sem apagar os que estavam (*security invoker*) | `HOR-01`, `HOR-02` |
 
-O cadastro do cardápio, das mesas e dos horários usa as tabelas direto, protegido pelo RLS.
+O restante do cadastro do cardápio, das mesas e da loja usa as tabelas direto, protegido pelo RLS e pelas permissões por coluna. Erros esperados: nome repetido (`23505`), categoria com produtos ou mesa com histórico (`23503`), mesa com conta aberta (`mesa_com_conta_aberta`).
 
 **Demonstração**
 
@@ -297,7 +300,7 @@ A publicação `supabase_realtime` inclui `pedidos`, `chamados` e `comandas`. O 
 9. Envio de foto para a pasta de outra loja é recusado.
 10. Transições de status fora de `STAT-01` são recusadas.
 
-Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`; o item 10, com as ações da equipe, em `06_painel.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
+As funções do cadastro, com as exclusões de `PAIN-10` e `MESA-05`, estão em `07_cadastro.test.sql`. Os itens 1 a 7 e 9 estão em `supabase/tests/database/02_isolamento.test.sql`; o item 8, com as recusas do pedido, o cancelamento e os chamados, em `05_pedidos.test.sql`; o item 10, com as ações da equipe, em `06_painel.test.sql`. Para conferir que esses testes realmente pegam falhas, a função `pode_acessar` foi sabotada de propósito no banco local (passando a devolver sempre verdadeiro): 37 dos 39 testes falharam, como esperado.
 
 ## Retenção
 
