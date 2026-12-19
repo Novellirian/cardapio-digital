@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatarPreco } from "./dinheiro";
+import { formatarPreco, precoParaCampo } from "./dinheiro";
 
 // Intl usa espaço não separável entre "R$" e o número.
 const normalizar = (texto: string) => texto.replace(/\u00a0/g, " ");
@@ -16,5 +16,13 @@ describe("formatarPreco", () => {
 
   it("recusa valores que não são centavos inteiros", () => {
     expect(() => formatarPreco(42.9)).toThrow(TypeError);
+  });
+});
+
+describe("precoParaCampo", () => {
+  it("PAIN-08: mostra o preço no campo de edição com vírgula", () => {
+    expect(precoParaCampo(4290)).toBe("42,90");
+    expect(precoParaCampo(400)).toBe("4,00");
+    expect(precoParaCampo(5)).toBe("0,05");
   });
 });
