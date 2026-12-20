@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { CHAVE_DA_SESSAO } from "./sessao";
 import type { Database } from "./tipos-banco";
 
 let cliente: SupabaseClient<Database> | null = null;
@@ -16,7 +17,7 @@ export function clienteDoNavegador(): SupabaseClient<Database> {
     throw new Error("Faltam NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (ver .env.example).");
   }
   cliente = createClient<Database>(url, chave, {
-    auth: { storageKey: "brasa-painel-sessao", detectSessionInUrl: false },
+    auth: { storageKey: CHAVE_DA_SESSAO, detectSessionInUrl: false },
   });
   return cliente;
 }

@@ -52,5 +52,10 @@ test("PED-01, PAIN-02, STAT-03, CONTA-03: o pedido da mesa chega ao painel e o c
     await expect(cartaoDoPedido(cliente, nome)).toContainText("Em preparo", { timeout: 20_000 });
   });
 
+  await test.step("quem já entrou e volta para /entrar vai direto ao painel", async () => {
+    await painel.goto("/entrar");
+    await expect(painel).toHaveURL(/\/painel$/);
+  });
+
   await contexto.close();
 });

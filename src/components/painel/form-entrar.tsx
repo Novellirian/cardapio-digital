@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { clienteDoNavegador } from "@/lib/supabase/navegador";
+import { CHAVE_DA_SESSAO } from "@/lib/supabase/sessao";
+
+// O supabase-js (o maior pacote do site) só é baixado quando há sessão guardada,
+// quando a pessoa começa a preencher ou ao enviar: a tela abre sem ele.
+const carregarCliente = () => import("@/lib/supabase/navegador").then((m) => m.clienteDoNavegador());
 
 /** Login da equipe por e-mail e senha (PAIN-01). As contas são criadas pela plataforma (DT-18). */
 export function FormEntrar() {
@@ -12,15 +16,31 @@ export function FormEntrar() {
   const [erro, setErro] = useState<string | null>(null);
   const email = useRef<HTMLInputElement>(null);
 
-  // Quem já entrou vai direto para o painel.
+  // Quem já entrou vai direto para o painel. A sessão é conferida pelo supabase-js
+  // (pode ter vencido), mas só se houver alguma guardada no aparelho.
   useEffect(() => {
-    void clienteDoNavegador()
-      .auth.getSession()
+    let guardada = false;
+    try {
+      guardada = window.localStorage.getItem(CHAVE_DA_SESSAO) !== null;
+    } catch {
+      // Navegador sem acesso ao armazenamento: segue para o formulário.
+    }
+    if (!guardada) return;
+    void carregarCliente()
+      .then((cliente) => cliente.auth.getSession())
       .then(({ data }) => {
         if (data.session) router.replace("/painel");
       });
-    router.prefetch("/painel");
   }, [router]);
+
+  // Ao começar a preencher, adianta o supabase-js e o painel, para o "Entrar" responder rápido.
+  const adiantado = useRef(false);
+  function adiantar() {
+    if (adiantado.current) return;
+    adiantado.current = true;
+    void carregarCliente();
+    router.prefetch("/painel");
+  }
 
   async function entrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -36,7 +56,8 @@ export function FormEntrar() {
     setEntrando(true);
     setErro(null);
     try {
-      const { error } = await clienteDoNavegador().auth.signInWithPassword({ email: valorEmail, password: senha });
+      const cliente = await carregarCliente();
+      const { error } = await cliente.auth.signInWithPassword({ email: valorEmail, password: senha });
       if (error) {
         setErro(
           error.code === "invalid_credentials" || error.status === 400
@@ -54,7 +75,7 @@ export function FormEntrar() {
   }
 
   return (
-    <form onSubmit={entrar} noValidate className="mt-8 space-y-5">
+    <form onSubmit={entrar} onFocus={adiantar} onPointerDown={adiantar} noValidate className="mt-8 space-y-5">
       <div>
         <label htmlFor="email" className="block text-sm font-semibold text-creme">
           E-mail
