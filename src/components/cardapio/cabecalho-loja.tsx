@@ -36,6 +36,8 @@ export function CabecalhoLoja({ loja, mesaNome, aviso, pedidosHref }: Props) {
           preload
           fetchPriority="high"
           sizes="100vw"
+          // Aparece com 40% de opacidade sob o degradê: qualidade menor, arquivo bem menor.
+          quality={50}
           unoptimized={!capa.local}
           className="-z-20 object-cover object-[50%_35%] opacity-40"
         />
