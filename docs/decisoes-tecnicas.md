@@ -170,3 +170,10 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Por quê:** o login anônimo e a sessão já vivem no navegador (DT-22); fazer a entrada lá evita cookies e Server Actions só para isso. Gravar os exemplos pelo banco mantém a cópia inteira numa transação, sem passar pelas regras do pedido do cliente (horário, chave de envio, total esperado).
 - **Alternativas:** criar os exemplos chamando `criar_pedido` (exigiria calcular o total antes e depois mudar o status de cada pedido); Server Action com a chave secreta (a chave sairia da rota de limpeza, contra a regra técnica 7).
 - **Consequências:** o limite de logins anônimos por IP do Supabase (30 por hora) vale para a demonstração; acima dele, a tela avisa "Muitas tentativas seguidas". O guia da loja de teste guarda no aparelho que foi fechado.
+
+## DT-25 · Cadastro ligado no Supabase, com um gancho que só aceita o login anônimo
+
+- **Decisão (2026-12-20):** o cadastro de usuários continua ligado no Supabase, e o gancho "antes de criar usuário" (`privado.antes_de_criar_usuario`) recusa com 403 todo cadastro que não seja anônimo. As contas da equipe são criadas pela plataforma (painel do Supabase ou chave secreta), caminho em que o gancho não roda.
+- **Por quê:** testado localmente, desligar o cadastro ("Allow new users to sign up") recusa também o login anônimo (`signup_disabled`), e o "Testar o painel" depende dele (DT-24). Com o cadastro ligado e sem o gancho, qualquer pessoa com a chave pública poderia criar uma conta por e-mail. Ela não veria nada, porque o acesso depende de `membros_loja`, mas a conta existiria.
+- **Alternativas:** cadastro ligado e confirmação de e-mail obrigatória (a conta seria criada mesmo assim, só não entraria); desligar o provedor de e-mail (impediria o login da equipe).
+- **Consequências:** o gancho é ligado em `supabase/config.jsonc` (local) e, em produção, à mão em Authentication > Auth Hooks (Postgres, schema `privado`). O gancho "antes de criar usuário" está disponível no plano gratuito. Testes em `supabase/tests/database/09_cadastro_anonimo.test.sql`.

@@ -206,7 +206,8 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 - [ ] (você) Criar o repositório no GitHub; push quando você pedir.
 - [ ] Projeto Supabase na região de São Paulo; `npx supabase link` e `npx supabase db push`; dados iniciais da loja modelo.
-- [ ] Auth: login anônimo ligado, cadastro por e-mail desligado, conta do dono criada à mão.
+- [x] Gancho que recusa cadastro que não seja anônimo (DT-25), porque desligar o cadastro bloqueia também o login anônimo.
+- [ ] Auth: login anônimo ligado, cadastro ligado (DT-25), gancho "antes de criar usuário" ligado em Auth Hooks (`privado.antes_de_criar_usuario`), conta do dono criada à mão já confirmada.
 - [ ] Projeto na Vercel a partir do repositório, região de São Paulo, variáveis de ambiente, cron.
 - [ ] Verificadores de segurança e desempenho do Supabase sem alertas.
 

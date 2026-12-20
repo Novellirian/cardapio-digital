@@ -155,7 +155,7 @@ Na v1 existe só o papel "dono". Papéis de garçom e cozinha ficam para depois 
 
 ## Painel da loja
 
-- **PAIN-01** Acesso por e-mail e senha. As contas são criadas pela plataforma. Na v1 não há autocadastro nem recuperação de senha por e-mail.
+- **PAIN-01** Acesso por e-mail e senha. As contas são criadas pela plataforma. Na v1 não há autocadastro nem recuperação de senha por e-mail: o banco recusa qualquer cadastro pelo site que não seja o login anônimo da demonstração.
 - **PAIN-02** Pedidos e chamados novos chegam em tempo real, com aviso sonoro e anúncio para leitor de tela. Como o navegador bloqueia som até a pessoa interagir, o painel mostra o botão "Ativar som de novos pedidos".
 - **PAIN-03** Se a conexão cair, o painel avisa "Sem conexão. Tentando reconectar…" e, ao voltar, recarrega tudo para não perder nada.
 - **PAIN-04** Quadro de pedidos com as colunas Recebidos, Em preparo e Prontos (no celular, em abas). Cada cartão mostra número, mesa, nome, tempo desde o envio e itens.

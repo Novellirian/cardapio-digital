@@ -265,6 +265,7 @@ O restante do cadastro do cardápio, das mesas e da loja usa as tabelas direto, 
 - Status: `transicao_permitida(de, para)` (`STAT-01`).
 - Gatilhos: `validar_horario()` (`HOR-01`), `validar_desativacao_mesa()` (`MESA-05`), `definir_atualizado_em()`.
 - Demonstração: `copiar_loja(origem, destino)` (cardápio, adicionais e mesas com códigos novos), `criar_pedido_de_exemplo(...)` e `criar_pedidos_de_exemplo(loja)` (`DEMO-06`).
+- Login: `antes_de_criar_usuario(event)`, gancho "antes de criar usuário" do Supabase que só aceita o cadastro anônimo (`PAIN-01`, DT-25). Só o papel `supabase_auth_admin` executa.
 - Outras: `gerar_codigo()`.
 
 A execução padrão para `public` é revogada em tudo que não é público. O Postgres concede essa permissão a todos por padrão.
