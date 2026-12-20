@@ -217,7 +217,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 - [ ] Revisão com a skill `web-design-guidelines`; teclado, foco, contraste, `prefers-reduced-motion` e rótulos para leitor de tela em todas as telas.
 - [ ] Lighthouse ≥ 90 no celular em `/`, `/cardapio`, `/mesa/[codigo]` e `/mesa/[codigo]/pedidos`; conferência em 375 e 1280 px.
-- [ ] Teste de ponta a ponta com Playwright + axe: pedido na mesa → painel → status → cliente vê.
+- [ ] Teste de ponta a ponta com Playwright + axe: pedido na mesa → painel → status → cliente vê. Escrito e passando localmente (também "Testar o painel"), com job no CI; falta ver passar no GitHub depois do primeiro push.
 - [ ] README com prints, link da demo, stack, como rodar e créditos das fotos.
 - [ ] Roteiro e gravação do vídeo; prints para o portfólio.
 - [ ] Textos atualizados na página do projeto no portfólio.

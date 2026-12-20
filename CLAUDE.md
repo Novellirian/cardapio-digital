@@ -31,6 +31,7 @@ Manter esta lista atualizada.
 - `npm run lint`
 - `npm run typecheck`: gera os tipos de rota do Next e roda o `tsc`
 - `npm test`: Vitest uma vez (`npm run test:watch` para modo contínuo)
+- `npm run test:e2e`: Playwright + axe em `e2e/` (precisa do Supabase local com os seeds e de `npm run build` antes; sobe `next start` na porta 3100 sozinho)
 - `npm run build`
 - `npx supabase start` / `npx supabase stop`: banco local (o Docker Desktop precisa estar aberto)
 - `npx supabase db reset`: recria o banco local com as migrations e os dados de exemplo
@@ -54,7 +55,8 @@ Ambiente: Windows 11, PowerShell e Git Bash; Node 24 (`.nvmrc`). O Supabase loca
 - `src/lib/`: funções puras e utilitários, com os testes `*.test.ts` ao lado. `src/lib/cardapio/` tem os tipos das respostas do banco, a leitura no servidor e as regras dos adicionais; `carrinho.ts` (regras) e `carrinho-store.ts` (Zustand); `pedidos-store.ts` (pedidos enviados deste celular); `src/lib/pedidos/` (tipos, esquemas Zod, leitura e textos do pedido e dos chamados); `horario.ts` (textos de horário); `use-atualizar-sozinho.ts` (consulta a cada 10 segundos); `src/lib/painel/` (tipos, consultas e ações pelo navegador, regras e textos do painel, impressão, som; no cadastro: `cadastro.ts`, `ordem.ts`, `foto.ts`, `horarios.ts`, `qr.ts` e `folha-qr.ts`); `use-relogio.ts` (hora compartilhada para o "há X min"); `src/lib/supabase/navegador.ts` (cliente com a sessão da equipe).
 - `public/fotos/modelo/`: fotos da loja modelo (o banco guarda `modelo/<arquivo>`, ver DT-21).
 - `supabase/`: configuração, migrations, dados iniciais em `seeds/` (`01_loja_modelo.sql` vai para produção; `02_somente_local.sql` nunca) e testes pgTAP em `tests/database/`.
-- `.github/workflows/ci.yml`: lint, tipos, testes, build e testes do banco.
+- `e2e/`: testes de ponta a ponta (Playwright + axe) e `ajuda.ts` com o pedido na mesa e a conferência do axe; configuração em `playwright.config.ts`.
+- `.github/workflows/ci.yml`: lint, tipos, testes, build, testes do banco e ponta a ponta.
 
 ## Regras de trabalho
 

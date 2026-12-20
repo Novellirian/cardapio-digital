@@ -42,3 +42,44 @@ jobs:
       - name: Para o Supabase
         if: always()
         run: npx supabase stop --no-backup
+
+  ponta-a-ponta:
+    name: Ponta a ponta (Playwright + axe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Sobe o Supabase local
+        run: npx supabase start
+      - name: Cria o .env.local com as chaves do Supabase local
+        run: |
+          npx supabase status -o env > supabase.env
+          set -a; . ./supabase.env; set +a
+          cat > .env.local <<FIM
+          NEXT_PUBLIC_SUPABASE_URL=$API_URL
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY
+          SUPABASE_SECRET_KEY=$SECRET_KEY
+          CRON_SECRET=segredo-so-do-ci
+          NEXT_PUBLIC_URL_SITE=http://localhost:3100
+          NEXT_PUBLIC_MODO_DEMO=true
+          FIM
+          rm supabase.env
+      - name: Instala o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Testes de ponta a ponta
+        run: npm run test:e2e
+      - name: Guarda o relatório em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: playwright-report/
+          retention-days: 7
+      - name: Para o Supabase
+        if: always()
+        run: npx supabase stop --no-backup
