@@ -14,7 +14,8 @@ Convencer um dono de pequeno negócio de que o sistema funciona de verdade. Ele 
 - **2026-12-19:** fase 4 concluída (login, quadro de pedidos em tempo real, chamados, mesas com fechamento de conta, histórico e impressão, com 31 testes pgTAP novos).
 - **2026-12-19:** fase 5 concluída (cardápio, adicionais, cadastro de mesas com QR codes e configurações no painel, com 26 testes pgTAP novos).
 - **2026-12-19:** fase 6 concluída (loja de teste por visitante com pedidos de exemplo, guia inicial, loja vencida, demonstração cheia e limpeza diária, com 36 testes pgTAP novos).
-- **Próximo passo:** fase 7 (publicação). O Lighthouse de `/mesa/[codigo]` e de `/entrar` (entre 83 e 92 localmente) continua para medir de novo, de preferência já publicado, na fase 7.
+- **2026-12-20:** adiantados itens da fase 8 sem depender das contas: gancho que só aceita cadastro anônimo (DT-25), teste de ponta a ponta com Playwright + axe no CI, rascunho do README e Lighthouse de `/entrar` (96 a 97) e `/mesa/[codigo]` (91 a 92) localmente.
+- **Próximo passo:** fase 7 (publicação), assim que existirem o repositório no GitHub e as contas do Supabase e da Vercel. Depois, medir o Lighthouse no endereço público.
 
 ## Escopo da v1
 
@@ -216,7 +217,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 ### Fase 8 · Qualidade e material do portfólio (M)
 
 - [ ] Revisão com a skill `web-design-guidelines`; teclado, foco, contraste, `prefers-reduced-motion` e rótulos para leitor de tela em todas as telas.
-- [ ] Lighthouse ≥ 90 no celular em `/`, `/cardapio`, `/mesa/[codigo]` e `/mesa/[codigo]/pedidos`; conferência em 375 e 1280 px.
+- [ ] Lighthouse ≥ 90 no celular em `/`, `/cardapio`, `/mesa/[codigo]` e `/mesa/[codigo]/pedidos`; conferência em 375 e 1280 px. Local, servidor aquecido (2026-12-20): `/entrar` 96 a 97 (era 83 a 87, antes de adiar o supabase-js), `/` 95 a 96, `/mesa/[codigo]` 91 a 92, `/cardapio` 86 a 91 e `/mesa/[codigo]/pedidos` 86 a 93. A primeira medição depois de ligar o servidor sai bem pior (66 na mesa) e não conta. Medir de novo no endereço público: localmente os scripts chegam na hora e atrasam o desenho da capa e do título, o que piora o LCP simulado.
 - [ ] Teste de ponta a ponta com Playwright + axe: pedido na mesa → painel → status → cliente vê. Escrito e passando localmente (também "Testar o painel"), com job no CI; falta ver passar no GitHub depois do primeiro push.
 - [ ] README com prints, link da demo, stack, como rodar e créditos das fotos. Rascunho pronto (o que faz, stack, decisões, como rodar, testes e fotos); faltam o link da demo e os prints.
 - [ ] Roteiro e gravação do vídeo; prints para o portfólio.
