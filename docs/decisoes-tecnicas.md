@@ -137,6 +137,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 
 - **Decisão:** Vercel Hobby e Supabase Free, ambos na região de São Paulo.
 - **Por quê:** custo zero e menor latência para quem está no Brasil.
+- **Região fixada no código:** `vercel.json` traz `"regions": ["gru1"]` (São Paulo), perto do banco (`sa-east-1`), para não depender da configuração do painel da Vercel.
 - **Consequências:** o Vercel Hobby é só para uso não comercial (ok para portfólio). Um cliente real precisa de contas no nome dele e, possivelmente, de planos pagos; o Supabase Pro elimina a pausa por inatividade.
 
 ## DT-21 · Identidade visual e fotos da loja modelo

@@ -208,7 +208,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 - [x] (você) Criar o repositório no GitHub; push quando você pedir. Público, github.com/Novellirian/cardapio-digital (2026-12-20).
 - [x] Projeto Supabase na região de São Paulo; `npx supabase link` e `npx supabase db push`; dados iniciais da loja modelo. Feito em 2026-12-20: as 10 migrations, e só o `01_loja_modelo.sql`, rodado com `npx supabase db query --remote -f` (o `db push` foi sem `--include-seed`, que levaria também o seed só local). Conferido pela API: o cardápio público responde e a tabela `lojas` é negada sem login.
 - [x] Gancho que recusa cadastro que não seja anônimo (DT-25), porque desligar o cadastro bloqueia também o login anônimo.
-- [ ] Auth: login anônimo ligado, cadastro ligado (DT-25), gancho "antes de criar usuário" ligado em Auth Hooks (`privado.antes_de_criar_usuario`), conta do dono criada à mão já confirmada.
+- [x] Auth: login anônimo ligado, cadastro ligado (DT-25), gancho "antes de criar usuário" ligado em Auth Hooks (`privado.antes_de_criar_usuario`), conta do dono criada à mão já confirmada e vinculada à loja modelo em `membros_loja`. Conferido pela API em 2026-12-20: cadastro por e-mail recusado com 403; o visitante anônimo não lê nenhuma tabela, cria a loja de teste e só enxerga ela e os pedidos de exemplo.
 - [ ] Projeto na Vercel a partir do repositório, região de São Paulo, variáveis de ambiente, cron.
 - [x] Verificadores de segurança e desempenho do Supabase (`npx supabase issues --remote`): só os avisos esperados. "Função `security definer` executável por `anon`/`authenticated`" nas 7 funções públicas e nas da equipe, que são assim de propósito (DT-04), e "índice sem uso", porque o banco acabou de ser criado.
 
