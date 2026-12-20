@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   app:
-    name: Aplicação (lint, tipos, testes, build)
+    name: Aplicação (lint, tipos, testes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,7 +23,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # O build lê o banco para gerar as páginas estáticas: ele roda no job de ponta a ponta,
+      # que tem o Supabase local.
 
   banco:
     name: Banco (testes pgTAP)
@@ -44,7 +45,7 @@ jobs:
         run: npx supabase stop --no-backup
 
   ponta-a-ponta:
-    name: Ponta a ponta (Playwright + axe)
+    name: Build e ponta a ponta (Playwright + axe)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
