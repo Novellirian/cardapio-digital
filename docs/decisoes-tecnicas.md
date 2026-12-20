@@ -31,7 +31,7 @@ Todas aceitas em 2026-12-17, salvo indicação.
 - **Decisão:** RLS em todas as tabelas, chaves compostas `(id, loja_id)`, permissão por coluna, e cliente anônimo sem acesso direto a tabelas (só a funções que recebem o código da mesa).
 - **Por quê:** a separação não depende de o código da aplicação lembrar de filtrar. Um erro na interface não vaza dados de outra loja.
 - **Alternativas:** filtrar por `loja_id` na aplicação (um esquecimento vaza dados); liberar leitura pública do cardápio direto nas tabelas (permite listar as lojas de teste pela API).
-- **Consequências:** toda tabela e função nova precisa de política e de teste pgTAP (ver [modelo-de-dados.md](modelo-de-dados.md)).
+- **Consequências:** toda tabela e função nova precisa de política e de teste pgTAP (ver [modelo-de-dados.md](modelo-de-dados.md)). O verificador do Supabase na nuvem avisa que funções `security definer` podem ser chamadas por `anon` e `authenticated` (lints 0028 e 0029). É o desenho escolhido: as públicas recebem o código da mesa ou do pedido, e as da equipe conferem o vínculo com a loja. O aviso não aparece no Supabase local, que ainda não tem essas verificações.
 
 ## DT-05 · Regras críticas em funções do banco
 
