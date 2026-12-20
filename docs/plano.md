@@ -205,7 +205,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ### Fase 7 · Publicação (P)
 
-- [ ] (você) Criar o repositório no GitHub; push quando você pedir.
+- [x] (você) Criar o repositório no GitHub; push quando você pedir. Público, github.com/Novellirian/cardapio-digital (2026-12-20).
 - [ ] Projeto Supabase na região de São Paulo; `npx supabase link` e `npx supabase db push`; dados iniciais da loja modelo.
 - [x] Gancho que recusa cadastro que não seja anônimo (DT-25), porque desligar o cadastro bloqueia também o login anônimo.
 - [ ] Auth: login anônimo ligado, cadastro ligado (DT-25), gancho "antes de criar usuário" ligado em Auth Hooks (`privado.antes_de_criar_usuario`), conta do dono criada à mão já confirmada.
@@ -218,7 +218,7 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 - [ ] Revisão com a skill `web-design-guidelines`; teclado, foco, contraste, `prefers-reduced-motion` e rótulos para leitor de tela em todas as telas.
 - [ ] Lighthouse ≥ 90 no celular em `/`, `/cardapio`, `/mesa/[codigo]` e `/mesa/[codigo]/pedidos`; conferência em 375 e 1280 px. Local, servidor aquecido (2026-12-20): `/entrar` 96 a 97 (era 83 a 87, antes de adiar o supabase-js), `/` 95 a 96, `/mesa/[codigo]` 91 a 92, `/cardapio` 86 a 91 e `/mesa/[codigo]/pedidos` 86 a 93. A primeira medição depois de ligar o servidor sai bem pior (66 na mesa) e não conta. Medir de novo no endereço público: localmente os scripts chegam na hora e atrasam o desenho da capa e do título, o que piora o LCP simulado.
-- [ ] Teste de ponta a ponta com Playwright + axe: pedido na mesa → painel → status → cliente vê. Escrito e passando localmente (também "Testar o painel"), com job no CI; falta ver passar no GitHub depois do primeiro push.
+- [x] Teste de ponta a ponta com Playwright + axe: pedido na mesa → painel → status → cliente vê (também "Testar o painel"). Passando no CI do GitHub.
 - [ ] README com prints, link da demo, stack, como rodar e créditos das fotos. Rascunho pronto (o que faz, stack, decisões, como rodar, testes e fotos); faltam o link da demo e os prints.
 - [ ] Roteiro e gravação do vídeo; prints para o portfólio.
 - [ ] Textos atualizados na página do projeto no portfólio.
@@ -271,4 +271,4 @@ Tamanho aproximado: P = até 1 dia, M = 2 a 3 dias, G = 4 a 5 dias de trabalho f
 
 ## Pendências
 
-- Repositório no GitHub: antes da fase 7.
+- Projeto Supabase e conta na Vercel: fase 7.
